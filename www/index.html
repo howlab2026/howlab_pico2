@@ -355,6 +355,20 @@ transition:all 0.3s cubic-bezier(0.18,0.89,0.32,1.28);z-index:999;
 .toast.success{border-color:var(--green);color:var(--green)}
 .toast.error{border-color:var(--red);color:var(--red)}
 
+/* ── 데모 배너 ── */
+.demo-banner{
+background:linear-gradient(90deg,rgba(122,92,255,0.2),rgba(0,210,255,0.2));
+border-bottom:1px solid rgba(0,210,255,0.3);
+padding:9px 18px;font-size:0.8rem;color:#eef0f8;
+display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+backdrop-filter:blur(10px);
+}
+.demo-badge{
+background:linear-gradient(135deg,#ffab40,#ff5252);
+color:#fff;font-weight:800;font-size:0.68rem;padding:2px 8px;border-radius:10px;
+letter-spacing:0.5px;
+}
+
 @media(max-width:768px){
 .board-layout{grid-template-columns:1fr;gap:10px}
 .pico-center{display:none}
@@ -380,6 +394,17 @@ transition:all 0.3s cubic-bezier(0.18,0.89,0.32,1.28);z-index:999;
 <span id="statusText">대기 중</span>
 </div>
 </header>
+
+<!-- GitHub Pages 웹 데모 시뮬레이터 알림 배너 -->
+<div class="demo-banner" id="demoBanner" style="display:none">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span class="demo-badge">WEB DEMO</span>
+<span><strong>인터랙티브 웹 데모 모드</strong>: 피코 2W 실물 보드 없이 웹에서 14종 센서 측정, 차트, CSV 로깅 및 IDE를 바로 체험할 수 있습니다.</span>
+</div>
+<div style="font-size:0.73rem;color:var(--text2)">
+실물 피코 연결 주소: <code style="background:rgba(0,0,0,0.4);padding:2px 6px;border-radius:4px;color:var(--accent)">http://192.168.4.1/</code>
+</div>
+</div>
 
 <div class="container">
 
@@ -767,12 +792,228 @@ lx+=ctx.measureText(ds.label).width+24;
 }
 const chart=new SciChart(document.getElementById('chart'));
 
+// ── 가상 백엔드 시뮬레이터 (Mock Backend for GitHub Pages & Offline) ──
+const isPicoHardware = (window.location.hostname === '192.168.4.1');
+let isDemoMode = !isPicoHardware;
+
+function setDemoMode(active){
+isDemoMode = active;
+const banner = document.getElementById('demoBanner');
+if(banner) banner.style.display = active ? 'flex' : 'none';
+}
+
+const mockState = {
+collecting: false,
+collectInterval: 1.0,
+collectDecimals: -1,
+tick: 0,
+sensors: [
+{id:'pico_temp',name:'피코 내부 온도',category:'analog',port:'ADC4',port_label:'내장(ADC4)',unit:'℃',icon:'thermometer',range:'-20~80℃',selected:true,default_decimals:1},
+{id:'cds',name:'CdS 조도 센서',category:'analog',port:'A0',port_label:'A0',unit:'%',icon:'sun',range:'0~100%',selected:true,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'temp_res',name:'서미스터 온도 센서',category:'analog',port:'A1',port_label:'A1',unit:'℃',icon:'droplet-temp',range:'-10~60℃',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'sound',name:'사운드 음량 센서',category:'analog',port:'A2',port_label:'A2',unit:'dB',icon:'volume',range:'30~100dB',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'moisture',name:'토양 수분 센서',category:'analog',port:'A0',port_label:'A0',unit:'%',icon:'droplet',range:'0~100%',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'gas',name:'가스(MQ) 센서',category:'analog',port:'A1',port_label:'A1',unit:'ppm',icon:'cloud',range:'10~1000ppm',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'water_level',name:'수위 측정 센서',category:'analog',port:'A2',port_label:'A2',unit:'mm',icon:'thermometer-water',range:'0~40mm',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'potentiometer',name:'슬라이드 가변저항',category:'analog',port:'A0',port_label:'A0',unit:'%',icon:'gauge',range:'0~100%',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'dht11_temp',name:'DHT11 온도',category:'digital',port:'D18',port_label:'D18',unit:'℃',icon:'thermometer',range:'0~50℃',selected:true,available_ports:['D16','D17','D18','D19','D20'],default_decimals:1},
+{id:'dht11_hum',name:'DHT11 습도',category:'digital',port:'D18',port_label:'D18',unit:'%',icon:'droplet',range:'20~90%',selected:true,available_ports:['D16','D17','D18','D19','D20'],default_decimals:1},
+{id:'ultrasonic',name:'초음파 거리 센서',category:'digital',port:'D16',port_label:'D16',unit:'cm',icon:'ruler',range:'2~400cm',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:1},
+{id:'pir',name:'PIR 인체감지 센서',category:'digital',port:'D17',port_label:'D17',unit:'',icon:'activity',range:'0 또는 1',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:0},
+{id:'flame',name:'불꽃 감지 센서',category:'digital',port:'D20',port_label:'D20',unit:'',icon:'flame',range:'0 또는 1',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:0},
+{id:'ds18b20',name:'DS18B20 방수 수온계',category:'digital',port:'D19',port_label:'D19',unit:'℃',icon:'thermometer-water',range:'-55~125℃',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:2}
+],
+grove_ports: {
+'SPI0':{name:'SPI0',pins:'GP19/GP16/GP18',desc:'SPI 통신 포트',type:'spi'},
+'UART0':{name:'UART0',pins:'GP0/GP1',desc:'UART0 시리얼 포트',type:'uart'},
+'UART1':{name:'UART1',pins:'GP4/GP5',desc:'UART1 시리얼 포트',type:'uart'},
+'D16':{name:'D16',pins:'GP16/GP17',desc:'디지털 GPIO',type:'digital'},
+'D17':{name:'D17',pins:'GP17/GP16',desc:'디지털 GPIO',type:'digital'},
+'D18':{name:'D18',pins:'GP18/GP19',desc:'디지털 GPIO',type:'digital'},
+'D19':{name:'D19',pins:'GP19/GP18',desc:'디지털 GPIO',type:'digital'},
+'D20':{name:'D20',pins:'GP20/GP21',desc:'디지털 GPIO',type:'digital'},
+'I2C0':{name:'I2C0',pins:'GP8/GP9',desc:'I2C 디스플레이/센서',type:'i2c'},
+'I2C1':{name:'I2C1',pins:'GP6/GP7',desc:'I2C 보조 센서',type:'i2c'},
+'A0':{name:'A0',pins:'GP26(ADC0)',desc:'아날로그 입력 0',type:'analog'},
+'A1':{name:'A1',pins:'GP27(ADC1)',desc:'아날로그 입력 1',type:'analog'},
+'A2':{name:'A2',pins:'GP28(ADC2)',desc:'아날로그 입력 2',type:'analog'}
+},
+files: [
+{name:'20260924_210015.csv',size_str:'2.4 KB',lines:35},
+{name:'20260924_221530.csv',size_str:'4.1 KB',lines:60}
+],
+fs: {
+'/': [
+{name:'main.py',is_dir:false,size_str:'4.1 KB',path:'/main.py'},
+{name:'secrets.py',is_dir:false,size_str:'172 B',path:'/secrets.py'},
+{name:'sensor_manager.py',is_dir:false,size_str:'26.8 KB',path:'/sensor_manager.py'},
+{name:'data_logger.py',is_dir:false,size_str:'9.1 KB',path:'/data_logger.py'},
+{name:'web_server.py',is_dir:false,size_str:'23.4 KB',path:'/web_server.py'},
+{name:'www',is_dir:true,size_str:'[DIR]',path:'/www'},
+{name:'data',is_dir:true,size_str:'[DIR]',path:'/data'}
+],
+'/www': [
+{name:'index.html',is_dir:false,size_str:'52.0 KB',path:'/www/index.html'}
+],
+'/data': [
+{name:'20260924_210015.csv',is_dir:false,size_str:'2.4 KB',path:'/data/20260924_210015.csv'},
+{name:'20260924_221530.csv',is_dir:false,size_str:'4.1 KB',path:'/data/20260924_221530.csv'}
+]
+},
+fileContents: {
+'/main.py': `# main.py - 하우랩교습소 피코2W 과학실험 센서 플랫폼 엔트리포인트\nimport asyncio\nimport network\nfrom machine import Pin\nfrom secrets import secrets\nfrom sensor_manager import SensorManager\nfrom data_logger import DataLogger\nfrom web_server import WebServer\n\nled = Pin('LED', Pin.OUT)\n\nasync def heartbeat():\n    while True:\n        led.toggle()\n        await asyncio.sleep(1.0)\n\nasync def main():\n    ap = network.WLAN(network.AP_IF)\n    ap.active(True)\n    ap.config(ssid=secrets['ssid'], password=secrets['pw'])\n    sm = SensorManager()\n    dl = DataLogger()\n    server = WebServer(sm, dl)\n    asyncio.create_task(heartbeat())\n    print("Server running on http://192.168.4.1/")\n    await server.start(host='0.0.0.0', port=80)\n\nif __name__ == '__main__':\n    asyncio.run(main())`,
+'/secrets.py': `secrets = {\n    'ssid': 'howlab_pico2',\n    'pw': '12345678',\n    'ip': '192.168.4.1',\n    'netmask': '255.255.255.0',\n    'gateway': '192.168.4.1',\n    'dns': '8.8.8.8'\n}`,
+'/data/20260924_210015.csv': `timestamp,pico_temp,cds,dht11_temp,dht11_hum\n2026-09-24 21:00:15,24.8,62.4,25.1,53.2\n2026-09-24 21:00:16,24.9,63.1,25.1,53.0\n2026-09-24 21:00:17,24.8,62.8,25.2,53.3\n2026-09-24 21:00:18,24.9,63.5,25.2,53.1\n2026-09-24 21:00:19,25.0,64.0,25.2,53.4`
+}
+};
+
+async function mockApi(path, method='GET', body=null){
+await new Promise(r=>setTimeout(r,50));
+if(path==='/api/sensors/config'){
+return {ok:true,sensors:mockState.sensors,grove_ports:mockState.grove_ports};
+}
+if(path==='/api/sensor/select'){
+const s=mockState.sensors.find(x=>x.id===body.id);
+if(s)s.selected=body.selected;
+return {ok:true};
+}
+if(path==='/api/sensor/configure'){
+const s=mockState.sensors.find(x=>x.id===body.sensor_id);
+if(s)s.port=body.port;
+return {ok:true};
+}
+if(path==='/api/sensor/test'){
+const cat=body.category;
+if(cat==='analog'){
+const v=(45.0+Math.random()*25.0).toFixed(1);
+const volt=(v*3.3/100).toFixed(2);
+const raw=Math.round(v*65535/100);
+return {ok:true,value:v+'%',voltage:volt,raw:raw};
+}else if(cat==='digital'){
+const state=Math.random()>0.5?1:0;
+return {ok:true,value:state,state_str:state?'HIGH (1)':'LOW (0)'};
+}else if(cat==='i2c'){
+return {ok:true,count:1,devices:['0x3C (OLED)']};
+}else{
+return {ok:true,value:'OK (가상 시리얼 응답)'};
+}
+}
+if(path==='/api/sensor/custom/add'){
+const newId='custom_'+Date.now();
+mockState.sensors.push({
+id:newId,name:body.name,category:body.category,port:body.port,
+port_label:body.port,unit:body.unit||'',icon:body.icon||'activity',
+range:'사용자 지정',selected:true,custom:true,default_decimals:1
+});
+return {ok:true,id:newId};
+}
+if(path==='/api/sensor/custom/delete'){
+mockState.sensors=mockState.sensors.filter(x=>x.id!==body.id);
+return {ok:true};
+}
+if(path==='/api/start'){
+mockState.collecting=true;
+mockState.collectInterval=body.interval||1.0;
+mockState.collectDecimals=body.decimals!==undefined?body.decimals:-1;
+return {ok:true};
+}
+if(path==='/api/stop'){
+mockState.collecting=false;
+const now=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const fname=`${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.csv`;
+mockState.files.unshift({name:fname,size_str:'1.8 KB',lines:25});
+if(!mockState.fs['/data'])mockState.fs['/data']=[];
+mockState.fs['/data'].unshift({name:fname,is_dir:false,size_str:'1.8 KB',path:'/data/'+fname});
+return {ok:true};
+}
+if(path==='/api/data/live'){
+mockState.tick++;
+const t=mockState.tick;
+const data={};
+mockState.sensors.forEach(s=>{
+if(!s.selected)return;
+let val=0;
+if(s.id==='pico_temp')val=24.5+Math.sin(t*0.1)*0.8+(Math.random()*0.2-0.1);
+else if(s.id==='cds')val=55.0+Math.sin(t*0.15)*20.0+(Math.random()*2.0-1.0);
+else if(s.id==='temp_res')val=23.0+Math.sin(t*0.08)*1.5+(Math.random()*0.2);
+else if(s.id==='sound')val=42.0+(Math.random()>0.8?25.0:0)+(Math.random()*6.0);
+else if(s.id==='moisture')val=48.0+Math.sin(t*0.05)*5.0;
+else if(s.id==='gas')val=25.0+Math.sin(t*0.2)*8.0;
+else if(s.id==='water_level')val=28.0+Math.sin(t*0.1)*4.0;
+else if(s.id==='potentiometer')val=50.0+Math.sin(t*0.25)*45.0;
+else if(s.id==='dht11_temp')val=25.2+Math.sin(t*0.09)*0.6;
+else if(s.id==='dht11_hum')val=54.0+Math.sin(t*0.12)*4.0;
+else if(s.id==='ultrasonic')val=20.0+Math.sin(t*0.3)*12.0+(Math.random()*1.0);
+else if(s.id==='pir')val=(Math.sin(t*0.4)>0.5)?1:0;
+else if(s.id==='flame')val=0;
+else if(s.id==='ds18b20')val=22.8+Math.sin(t*0.05)*0.4;
+else val=50.0+(Math.random()*20.0-10.0);
+data[s.id]=parseFloat(val.toFixed(2));
+});
+return {ok:true,data};
+}
+if(path==='/api/files'){
+return {ok:true,files:mockState.files};
+}
+if(path.startsWith('/api/file/delete')){
+mockState.files=mockState.files.filter(f=>f.name!==body.filename);
+if(mockState.fs['/data']){
+mockState.fs['/data']=mockState.fs['/data'].filter(f=>f.name!==body.filename);
+}
+return {ok:true};
+}
+if(path.startsWith('/api/fs/list')){
+const urlParams=new URLSearchParams(path.split('?')[1]||'');
+const dir=urlParams.get('dir')||'/';
+const cleanDir=dir==='/'?'/':(dir.endsWith('/')?dir.slice(0,-1):dir);
+const items=mockState.fs[cleanDir]||[];
+return {ok:true,items};
+}
+if(path.startsWith('/api/fs/read')){
+const urlParams=new URLSearchParams(path.split('?')[1]||'');
+const p=urlParams.get('path')||'';
+if(mockState.fileContents[p]){
+return {ok:true,content:mockState.fileContents[p]};
+}
+return {ok:true,content:`# [${p}] 가상 파일입니다.\n# 피코 실물 접속 시 플래시 실제 내용이 표시됩니다.`};
+}
+if(path==='/api/fs/save'){
+mockState.fileContents[body.path]=body.content;
+return {ok:true};
+}
+if(path==='/api/fs/delete'){
+delete mockState.fileContents[body.path];
+for(let k in mockState.fs){
+mockState.fs[k]=mockState.fs[k].filter(it=>it.path!==body.path);
+}
+return {ok:true};
+}
+if(path==='/api/files/delete_all'){
+const cnt=mockState.files.length;
+mockState.files=[];
+if(mockState.fs['/data'])mockState.fs['/data']=[];
+return {ok:true,count:cnt};
+}
+return {ok:true};
+}
+
 async function api(path,method='GET',body=null){
+if(!isDemoMode){
+try{
 const opt={method};
 if(body){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body)}
-try{
-const r=await fetch(path,opt);return await r.json();
-}catch(e){console.error('API Error:',e);return null}
+const r=await fetch(path,opt);
+if(!r.ok) throw new Error('HTTP '+r.status);
+return await r.json();
+}catch(e){
+console.warn('피코 하드웨어 통신 대기/실패 -> 웹 데모 모드로 전환:',e);
+setDemoMode(true);
+return await mockApi(path,method,body);
+}
+}else{
+return await mockApi(path,method,body);
+}
 }
 
 // ── 데이터 로드 ──
@@ -1214,6 +1455,23 @@ loadFsTree(currentFsDir);
 
 async function downloadCsvFile(filename){
 toast(`[${filename}] 로컬 컴퓨터로 다운로드 중...`,'idle');
+if(isDemoMode){
+const sampleCsv=`timestamp,pico_temp,cds,dht11_temp,dht11_hum\n2026-09-24 21:00:15,24.8,62.4,25.1,53.2\n2026-09-24 21:00:16,24.9,63.1,25.1,53.0\n2026-09-24 21:00:17,24.8,62.8,25.2,53.3\n2026-09-24 21:00:18,24.9,63.5,25.2,53.1\n2026-09-24 21:00:19,25.0,64.0,25.2,53.4`;
+const blob=new Blob([sampleCsv],{type:'text/csv;charset=utf-8'});
+const url=window.URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.style.display='none';
+a.href=url;
+a.download=filename;
+document.body.appendChild(a);
+a.click();
+setTimeout(()=>{
+window.URL.revokeObjectURL(url);
+document.body.removeChild(a);
+},300);
+toast(`✅ [${filename}] PC 다운로드 완료! (데모 샘플)`,'success');
+return;
+}
 try{
 const res=await fetch(`/api/file/${encodeURIComponent(filename)}?format=csv`);
 if(!res.ok) throw new Error('서버 응답 오류 ('+res.status+')');
@@ -1451,6 +1709,7 @@ setTimeout(()=>{el.className='toast'},2500);
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
+setDemoMode(isDemoMode);
 loadSensorsConfig();
 loadFiles();
 loadFsTree('/');

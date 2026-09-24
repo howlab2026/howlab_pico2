@@ -6,11 +6,17 @@
 ![Hardware](https://img.shields.io/badge/Board-Raspberry%20Pi%20Pico%202W-C51A4A?style=flat&logo=raspberrypi&logoColor=white)
 ![Shield](https://img.shields.io/badge/Shield-Seeed%20Grove%20Shield%20v1.0-00C08B?style=flat)
 ![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat)
-![Platform](https://img.shields.io/badge/Standalone-AP%20Web%20Server-FF6F00?style=flat)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-00d2ff?style=flat&logo=github&logoColor=white)](https://howlab2026.github.io/howlab_pico2/)
 
 **라즈베리파이 피코 2W & Seeed Grove Shield 기반 실시간 과학실험 데이터 수집, 시각화, CSV 로깅 및 내장 IDE 대시보드**
 
 </div>
+
+---
+
+> 🚀 **웹 브라우저 인터랙티브 라이브 데모 (Live Demo)**:  
+> 실물 피코 보드가 없어도 웹 브라우저에서 14종 센서 측정, 실시간 Canvas 차트, CSV 로깅 및 IDE 기능을 즉시 체험할 수 있습니다:  
+> **👉 [https://howlab2026.github.io/howlab_pico2/](https://howlab2026.github.io/howlab_pico2/)**
 
 ---
 
