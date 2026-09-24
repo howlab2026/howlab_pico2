@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>과학실험 센서 플랫폼 - Grove Shield for Pi Pico</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#090a16;--bg2:#121429;--card:rgba(20,23,50,0.85);
+--accent:#00d2ff;--accent2:#7a5cff;--green:#00e676;--red:#ff5252;--orange:#ffab40;
+--text:#eef0f8;--text2:#8f94ba;--border:rgba(255,255,255,0.08);
+--radius:14px;--shadow:0 10px 30px rgba(0,0,0,0.45);
+--p-analog:#ffb703;--p-digital:#00e676;--p-i2c:#00d2ff;--p-uart:#e040fb;--p-spi:#7a5cff;
+}
+body{
+font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+}
+
+/* ── 헤더 ── */
+.header{
+background:linear-gradient(135deg,rgba(0,210,255,0.12),rgba(122,92,255,0.12));
+border-bottom:1px solid var(--border);padding:14px 20px;
+display:flex;align-items:center;justify-content:space-between;
+backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;
+}
+.header-left{display:flex;align-items:center;gap:10px}
+.header .logo{font-size:1.6rem}
+.header h1{
+font-size:1.15rem;font-weight:700;
+background:linear-gradient(135deg,var(--accent),var(--accent2));
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.status-badge{
+font-size:0.75rem;padding:5px 12px;border-radius:20px;
+display:flex;align-items:center;gap:6px;font-weight:600;
+}
+.status-badge.idle{background:rgba(143,148,186,0.15);color:var(--text2)}
+.status-badge.active{background:rgba(0,230,118,0.15);color:var(--green)}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.status-badge.idle .status-dot{background:var(--text2)}
+.status-badge.active .status-dot{background:var(--green);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.container{max-width:1080px;margin:0 auto;padding:16px}
+.section{margin-bottom:24px}
+.section-title{
+font-size:0.85rem;color:var(--text2);text-transform:uppercase;
+letter-spacing:1px;margin-bottom:12px;font-weight:700;
+display:flex;align-items:center;justify-content:space-between;
+}
+.badge{
+font-size:0.7rem;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.08);color:var(--accent);
+}
+
+.card{
+background:var(--card);border:1px solid var(--border);
+border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+backdrop-filter:blur(12px);transition:all 0.25s ease;
+}
+
+/* ── 실물 하드웨어 피코 2W + Grove 쉴드 보드 비주얼 맵 ── */
+.pico-board-view{
+background:linear-gradient(145deg,rgba(14,17,40,0.95),rgba(22,27,60,0.9));
+border:1px solid rgba(0,210,255,0.25);border-radius:16px;padding:16px;
+box-shadow:0 8px 32px rgba(0,0,0,0.5);margin-bottom:22px;
+}
+.board-header{
+display:flex;justify-content:space-between;align-items:center;
+margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.board-title{font-size:0.95rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px}
+.board-switch-wrap{display:flex;align-items:center;gap:8px}
+.board-switch-badge{
+font-size:0.75rem;padding:3px 10px;border-radius:12px;
+background:rgba(255,171,64,0.15);color:var(--orange);border:1px solid rgba(255,171,64,0.3);
+}
+
+.board-layout{
+display:grid;grid-template-columns:1fr 140px 1fr;gap:12px;align-items:stretch;
+}
+.board-side{display:flex;flex-direction:column;gap:8px}
+.board-side-title{
+font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;
+font-weight:700;text-align:center;margin-bottom:2px;
+}
+.grove-port-card{
+background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);
+border-radius:10px;padding:8px 10px;transition:all 0.2s;position:relative;
+}
+.grove-port-card.active{
+background:rgba(0,210,255,0.12);border-color:var(--accent);
+box-shadow:0 0 14px rgba(0,210,255,0.25);
+}
+.port-card-top{display:flex;justify-content:space-between;align-items:center}
+.port-name{font-size:0.82rem;font-weight:700;color:#fff}
+.port-tag{font-size:0.65rem;padding:1px 5px;border-radius:4px;font-weight:600}
+.port-tag.analog{background:rgba(255,183,3,0.2);color:var(--p-analog)}
+.port-tag.digital{background:rgba(0,230,118,0.2);color:var(--p-digital)}
+.port-tag.i2c{background:rgba(0,210,255,0.2);color:var(--p-i2c)}
+.port-tag.uart{background:rgba(224,64,251,0.2);color:var(--p-uart)}
+.port-tag.spi{background:rgba(122,92,255,0.2);color:var(--p-spi)}
+.port-pins{font-size:0.68rem;color:var(--text2);margin-top:2px}
+.port-attached{
+font-size:0.7rem;color:var(--accent);margin-top:4px;font-weight:600;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* 가운데 피코 2W 모듈 그래픽 */
+.pico-center{
+background:linear-gradient(180deg,#005b38,#003d25);
+border:2px solid #00e676;border-radius:12px;padding:12px 6px;
+display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+position:relative;box-shadow:inset 0 0 20px rgba(0,0,0,0.6);
+}
+.pico-usb{
+width:28px;height:12px;background:#bbb;border-radius:3px 3px 0 0;
+border:1px solid #fff;margin-bottom:6px;
+}
+.pico-chip{
+width:36px;height:36px;background:#111;border:1px solid #444;border-radius:4px;
+display:flex;align-items:center;justify-content:center;font-size:0.55rem;
+color:#aaa;text-align:center;font-weight:700;
+}
+.pico-shield-can{
+width:56px;height:40px;background:linear-gradient(135deg,#c0c0c0,#808080);
+border-radius:4px;margin-top:8px;display:flex;align-items:center;
+justify-content:center;font-size:0.5rem;color:#222;font-weight:800;
+box-shadow:0 2px 6px rgba(0,0,0,0.4);
+}
+.pico-label{font-size:0.68rem;font-weight:800;color:#fff;margin-top:6px;letter-spacing:0.5px}
+
+/* ── 센서 카테고리 탭 & 추가 버튼 ── */
+.sensor-action-bar{
+display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;
+}
+.category-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tab-btn{
+background:rgba(255,255,255,0.05);border:1px solid var(--border);
+color:var(--text2);padding:6px 12px;border-radius:20px;font-size:0.75rem;
+font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.2)}
+.tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+
+/* ── 센서 그리드 ── */
+.sensor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.sensor-card{
+position:relative;padding:14px;border-radius:var(--radius);
+cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;
+min-height:165px;
+}
+.sensor-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.2)}
+.sensor-card.selected{
+border-color:var(--accent);
+background:linear-gradient(145deg,rgba(0,210,255,0.1),rgba(122,92,255,0.1));
+box-shadow:0 0 20px rgba(0,210,255,0.15);
+}
+.sensor-card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.sensor-card .icon{font-size:1.8rem;filter:grayscale(0.6)}
+.sensor-card.selected .icon{filter:grayscale(0)}
+.sensor-toggle{
+width:32px;height:18px;border-radius:9px;background:rgba(255,255,255,0.12);
+position:relative;transition:background 0.25s;flex-shrink:0;
+}
+.sensor-card.selected .sensor-toggle{background:var(--accent)}
+.sensor-toggle::after{
+content:'';position:absolute;top:2px;left:2px;
+width:14px;height:14px;border-radius:50%;background:#fff;
+transition:transform 0.25s;
+}
+.sensor-card.selected .sensor-toggle::after{transform:translateX(14px)}
+.sensor-card .name{font-size:0.85rem;font-weight:600;color:var(--text);margin-top:8px}
+.sensor-card .value{
+font-size:1.3rem;font-weight:700;margin:6px 0;
+color:var(--text2);font-variant-numeric:tabular-nums;
+}
+.sensor-card.selected .value{color:var(--accent)}
+.sensor-card .unit{font-size:0.75rem;color:var(--text2);margin-left:2px}
+
+.sensor-port-selector{
+margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.1);
+display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.port-label{font-size:0.7rem;color:var(--text2);font-weight:600}
+.port-select{
+background:rgba(10,12,28,0.9);border:1px solid rgba(0,210,255,0.3);
+color:var(--text);font-size:0.72rem;border-radius:6px;padding:3px 6px;
+outline:none;cursor:pointer;transition:border-color 0.2s;max-width:115px;
+}
+
+/* ── 차트 ── */
+.chart-card{position:relative}
+.chart-header{
+display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;
+}
+.chart-title{font-size:0.9rem;font-weight:700;color:var(--text)}
+.chart-stats{display:flex;gap:14px;font-size:0.75rem;color:var(--text2)}
+.chart-stats span{color:var(--accent);font-weight:700}
+.chart-wrapper{width:100%;height:320px;position:relative}
+canvas{width:100%!important;height:100%!important;display:block}
+
+/* ── 컨트롤 버튼 ── */
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{
+border:none;border-radius:10px;padding:10px 18px;
+font-size:0.85rem;font-weight:600;cursor:pointer;
+transition:all 0.2s ease;display:flex;align-items:center;gap:6px;
+}
+.btn:active{transform:scale(0.96)}
+.btn-start{background:var(--green);color:#000}
+.btn-start:hover{box-shadow:0 0 20px rgba(0,230,118,0.35)}
+.btn-stop{background:var(--red);color:#fff}
+.btn-stop:hover{box-shadow:0 0 20px rgba(255,82,82,0.35)}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+.btn-secondary{background:rgba(255,255,255,0.08);color:var(--text)}
+.btn-secondary:hover{background:rgba(255,255,255,0.15)}
+.btn:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+
+.interval-group{
+display:flex;align-items:center;gap:6px;
+background:rgba(255,255,255,0.05);border-radius:10px;padding:5px 10px;
+}
+.interval-group label{font-size:0.8rem;color:var(--text2);white-space:nowrap}
+.interval-group input{
+width:52px;background:rgba(255,255,255,0.1);border:1px solid var(--border);
+border-radius:6px;padding:4px 4px;color:var(--text);
+font-size:0.85rem;text-align:center;outline:none;
+}
+.step-btn{
+background:rgba(255,255,255,0.12);border:1px solid var(--border);color:var(--text);
+width:24px;height:24px;border-radius:6px;cursor:pointer;font-weight:700;font-size:0.85rem;
+display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s;
+}
+.step-btn:hover{background:var(--accent);color:#000}
+.step-btn:active{transform:scale(0.9)}
+.preset-chips{display:flex;gap:3px;margin-left:4px}
+.preset-chip{
+background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+color:var(--text2);font-size:0.68rem;padding:2px 5px;border-radius:4px;cursor:pointer;
+}
+.preset-chip:hover{background:rgba(56,189,248,0.2);color:var(--accent);border-color:var(--accent)}
+
+.setting-group{
+display:flex;align-items:center;gap:8px;
+background:rgba(255,255,255,0.05);border-radius:10px;padding:5px 10px;
+}
+.setting-group label{font-size:0.8rem;color:var(--text2);white-space:nowrap}
+.setting-group select{
+background:rgba(255,255,255,0.1);border:1px solid var(--border);
+border-radius:6px;padding:4px 6px;color:var(--text);font-size:0.8rem;outline:none;cursor:pointer;
+}
+.setting-group select option{background:#121528;color:var(--text)}
+
+/* ── 파일 목록 ── */
+.file-list{max-height:220px;overflow-y:auto}
+.file-item{
+display:flex;align-items:center;justify-content:space-between;
+padding:10px 12px;border-bottom:1px solid var(--border);transition:background 0.2s;
+}
+.file-item:last-child{border-bottom:none}
+.file-item:hover{background:rgba(255,255,255,0.04)}
+.file-info{display:flex;align-items:center;gap:8px}
+.file-name{font-size:0.82rem;font-weight:600;color:var(--text)}
+.file-size{font-size:0.72rem;color:var(--text2)}
+.file-actions{display:flex;gap:6px}
+.btn-sm{padding:5px 10px;font-size:0.75rem;border-radius:6px}
+
+/* ── Pico 파일 탐색기 & 웹 에디터 ── */
+.ide-container{
+display:grid;grid-template-columns:260px 1fr;gap:12px;
+min-height:380px;background:rgba(12,14,32,0.85);border-radius:var(--radius);
+border:1px solid var(--border);overflow:hidden;
+}
+.ide-sidebar{
+border-right:1px solid var(--border);padding:12px;display:flex;flex-direction:column;
+background:rgba(0,0,0,0.2);
+}
+.ide-sidebar-header{
+display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+}
+.ide-path-bar{
+font-size:0.72rem;color:var(--text2);background:rgba(255,255,255,0.05);
+padding:4px 8px;border-radius:6px;margin-bottom:8px;font-family:monospace;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ide-file-tree{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.ide-tree-item{
+display:flex;align-items:center;justify-content:space-between;
+padding:6px 8px;border-radius:6px;font-size:0.78rem;cursor:pointer;
+transition:background 0.15s;color:var(--text);
+}
+.ide-tree-item:hover{background:rgba(255,255,255,0.08)}
+.ide-tree-item.active{background:rgba(0,210,255,0.15);color:var(--accent);font-weight:600}
+.ide-tree-name{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-tree-del{color:var(--red);opacity:0.6;padding:2px 4px;font-size:0.7rem}
+.ide-tree-del:hover{opacity:1}
+
+.ide-editor-area{display:flex;flex-direction:column;padding:12px}
+.ide-editor-header{
+display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;
+}
+.ide-current-file{font-size:0.82rem;font-weight:700;color:var(--accent);font-family:monospace}
+.ide-editor-actions{display:flex;gap:6px}
+.ide-textarea{
+flex:1;background:rgba(5,7,18,0.9);border:1px solid var(--border);
+border-radius:8px;padding:12px;color:#a8ff60;font-family:'Courier New',Consolas,monospace;
+font-size:0.85rem;line-height:1.45;resize:none;outline:none;
+}
+.ide-textarea:focus{border-color:rgba(0,210,255,0.4)}
+
+/* ── 모달 ── */
+.modal-overlay{
+position:fixed;top:0;left:0;right:0;bottom:0;
+background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);
+display:flex;align-items:center;justify-content:center;
+z-index:200;opacity:0;pointer-events:none;transition:opacity 0.25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{
+background:var(--bg2);border:1px solid rgba(0,210,255,0.3);
+border-radius:16px;width:90%;max-width:520px;max-height:90vh;
+overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.7);
+}
+.modal-header{
+display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;
+}
+.modal-title{font-size:1.05rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:6px}
+.modal-close{background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:0.78rem;color:var(--text2);margin-bottom:5px;font-weight:600}
+.form-control{
+width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);
+border-radius:8px;padding:8px 12px;color:var(--text);font-size:0.85rem;outline:none;
+}
+.form-control:focus{border-color:var(--accent)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.test-panel{
+background:rgba(0,210,255,0.06);border:1px dashed rgba(0,210,255,0.3);
+border-radius:10px;padding:12px;margin:16px 0;
+}
+.test-panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.test-val-display{font-size:1.1rem;font-weight:700;color:var(--accent);font-family:monospace}
+
+/* ── 토스트 ── */
+.toast{
+position:fixed;bottom:20px;right:20px;padding:12px 20px;
+border-radius:10px;font-size:0.85rem;font-weight:600;
+background:var(--card);border:1px solid var(--border);
+box-shadow:var(--shadow);transform:translateY(100px);opacity:0;
+transition:all 0.3s cubic-bezier(0.18,0.89,0.32,1.28);z-index:999;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+
+@media(max-width:768px){
+.board-layout{grid-template-columns:1fr;gap:10px}
+.pico-center{display:none}
+.sensor-grid{grid-template-columns:1fr 1fr}
+.ide-container{grid-template-columns:1fr;height:auto}
+.ide-sidebar{height:180px}
+.ide-textarea{height:200px}
+}
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header class="header">
+<div class="header-left">
+<span class="logo">🔬</span>
+<div>
+<h1>과학실험 센서 플랫폼 <span style="font-size:0.75rem;color:var(--accent)">Grove Shield for Pico 2W</span></h1>
+</div>
+</div>
+<div class="status-badge idle" id="statusBadge">
+<span class="status-dot"></span>
+<span id="statusText">대기 중</span>
+</div>
+</header>
+
+<div class="container">
+
+<!-- 1. 실물 사진 기반 Grove Shield for Pi Pico v1.0 보드 비주얼 맵 -->
+<div class="pico-board-view">
+<div class="board-header">
+<div class="board-title">
+<span>🔌</span> Seeed Grove Shield for Pi Pico v1.0 하드웨어 핀맵
+</div>
+<div class="board-switch-wrap">
+<div class="board-switch-badge">⚡ 전원 스위치: 3.3V / 5V</div>
+</div>
+</div>
+
+<div class="board-layout">
+<!-- 왼쪽 사이드 포트: SPI0, UART0, UART1, D16, D18, D20 -->
+<div class="board-side" id="boardSideLeft">
+<div class="board-side-title">◀ 왼쪽 포트 (SPI / UART / Digital)</div>
+</div>
+
+<!-- 가운데 피코 2W 모듈 비주얼 -->
+<div class="pico-center">
+<div class="pico-usb"></div>
+<div class="pico-label">Pico 2 W</div>
+<div class="pico-chip">RP2350</div>
+<div class="pico-shield-can">Wi-Fi / BT</div>
+</div>
+
+<!-- 오른쪽 사이드 포트: I2C0, I2C1, A0, A1, A2 -->
+<div class="board-side" id="boardSideRight">
+<div class="board-side-title">오른쪽 포트 (I2C / Analog) ▶</div>
+</div>
+</div>
+</div>
+
+<!-- 2. 센서 선택 및 핀 세팅 그리드 -->
+<div class="section">
+<div class="section-title">
+<div>
+<span>📊</span> 실험 센서 선택 및 Grove 포트/연결 핀 세팅
+<span class="badge" id="selectedCountBadge">0개 활성</span>
+</div>
+<button class="btn btn-accent btn-sm" onclick="openAddSensorModal()">
+<span>➕</span> 새 센서 추가
+</button>
+</div>
+
+<!-- 카테고리 필터 탭 & 추가 버튼 바 -->
+<div class="sensor-action-bar">
+<div class="category-tabs" id="categoryTabs">
+<button class="tab-btn active" onclick="filterCategory('all')">전체 센서</button>
+<button class="tab-btn" onclick="filterCategory('analog')">아날로그 (A0~A2)</button>
+<button class="tab-btn" onclick="filterCategory('digital')">디지털 (D16~D20)</button>
+<button class="tab-btn" onclick="filterCategory('i2c')">I2C (I2C0, I2C1)</button>
+<button class="tab-btn" onclick="filterCategory('uart')">UART (UART0, UART1)</button>
+<button class="tab-btn" onclick="filterCategory('internal')">내장 센서</button>
+</div>
+</div>
+
+<div class="sensor-grid" id="sensorGrid">
+<!-- JS 렌더링 -->
+</div>
+</div>
+
+<!-- 3. 실시간 실험 데이터 차트 -->
+<div class="section">
+<div class="card chart-card">
+<div class="chart-header">
+<div class="chart-title">📈 실시간 실험 데이터 그래프</div>
+<div class="chart-stats">
+<div>샘플: <span id="statSamples">0</span></div>
+<div>경과: <span id="statElapsed">00:00</span></div>
+</div>
+</div>
+<div class="chart-wrapper">
+<canvas id="chart"></canvas>
+</div>
+</div>
+</div>
+
+<!-- 4. 실험 데이터 환경세팅 & 수집 제어 컨트롤 바 -->
+<div class="section">
+<div class="card">
+<div class="controls" style="flex-wrap:wrap;gap:12px;align-items:center">
+<button class="btn btn-start" id="btnStart" onclick="startCollect()">
+<span>▶</span> 실험 수집 시작
+</button>
+<button class="btn btn-stop" id="btnStop" onclick="stopCollect()" disabled>
+<span>⏹</span> 수집 정지
+</button>
+
+<!-- 측정 간격 설정 (1초 이하는 0.1초 단위, 1초 이후는 1초 단위) -->
+<div class="interval-group">
+<label for="intervalInput">측정 간격:</label>
+<button type="button" class="step-btn" onclick="stepInterval(-1)" title="간격 0.1초/1초 감소">-</button>
+<input type="number" id="intervalInput" value="1.0" min="0.1" max="60" step="0.1" oninput="onIntervalInputChange()" onkeydown="onIntervalKeyDown(event)">
+<button type="button" class="step-btn" onclick="stepInterval(1)" title="간격 0.1초/1초 증가">+</button>
+<label>초</label>
+<div class="preset-chips">
+<span class="preset-chip" onclick="setIntervalVal(0.1)">0.1s</span>
+<span class="preset-chip" onclick="setIntervalVal(0.5)">0.5s</span>
+<span class="preset-chip" onclick="setIntervalVal(1.0)">1.0s</span>
+<span class="preset-chip" onclick="setIntervalVal(5.0)">5.0s</span>
+</div>
+</div>
+
+<!-- 저장 데이터 소수점 자릿수 환경 세팅 -->
+<div class="setting-group">
+<label for="decimalSelect">저장 소수점:</label>
+<select id="decimalSelect" class="form-control">
+<option value="-1">자동 (기본값)</option>
+<option value="0">정수 (0자리)</option>
+<option value="1">소수점 1자리 (0.1)</option>
+<option value="2" selected>소수점 2자리 (0.01)</option>
+<option value="3">소수점 3자리 (0.001)</option>
+<option value="4">소수점 4자리 (0.0001)</option>
+</select>
+</div>
+
+<button class="btn btn-secondary" onclick="clearChart()">
+<span>🔄</span> 차트 지우기
+</button>
+</div>
+</div>
+</div>
+
+<!-- 5. 데이터 파일 관리 (삭제 버튼 기능 개선) -->
+<div class="section">
+<div class="card">
+<div class="section-title" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+<div>
+<span>💾</span> 실험 결과 CSV 파일 관리 및 다운로드
+</div>
+<div style="display:flex;gap:8px">
+<button class="btn btn-secondary btn-sm" onclick="loadFiles()">
+<span>🔄</span> 새로고침
+</button>
+<button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:rgba(239,68,68,0.4)" onclick="deleteAllHistoryFiles()">
+<span>🗑️</span> 전체 삭제
+</button>
+</div>
+</div>
+<div class="file-list" id="fileList">
+<div style="color:var(--text2);text-align:center;padding:20px;font-size:0.85rem">
+저장된 데이터 파일이 없습니다.
+</div>
+</div>
+</div>
+</div>
+
+<!-- 6. Pico 파일 탐색기 & 웹 에디터 (IDE 기능) -->
+<div class="section">
+<div class="section-title">
+<span>📁</span> Raspberry Pi Pico 파일 탐색기 & 텍스트 편집기
+<span class="badge" style="color:var(--green)">실시간 피코 플래시 연동</span>
+</div>
+<div class="ide-container">
+<!-- 파일 트리 사이드바 -->
+<div class="ide-sidebar">
+<div class="ide-sidebar-header">
+<span style="font-size:0.8rem;font-weight:700">파일 목록</span>
+<button class="btn btn-secondary btn-sm" onclick="loadFsTree(currentFsDir)">새로고침</button>
+</div>
+<div class="ide-path-bar" id="ideCurrentPath">/</div>
+<div class="ide-file-tree" id="ideFileTree">
+<!-- 파일/폴더 목록 JS 렌더링 -->
+</div>
+</div>
+
+<!-- 텍스트 에디터 영역 -->
+<div class="ide-editor-area">
+<div class="ide-editor-header">
+<div class="ide-current-file" id="ideCurrentFileName">파일을 선택해주세요</div>
+<div class="ide-editor-actions">
+<button class="btn btn-secondary btn-sm" id="btnCloseFile" onclick="closeEditorFile()" style="display:none;margin-right:6px">
+<span>✕</span> 파일 닫기
+</button>
+<button class="btn btn-secondary btn-sm" id="btnDownloadFile" onclick="downloadCurrentFile()" style="display:none;margin-right:6px">
+<span>📥</span> PC 다운로드
+</button>
+<button class="btn btn-start btn-sm" id="btnSaveFile" onclick="saveCurrentFile()" disabled>
+<span>💾</span> 파일 저장
+</button>
+</div>
+</div>
+<textarea class="ide-textarea" id="ideEditorText" placeholder="Pico 파일 목록에서 .py, .html, .csv 등의 텍스트 파일을 클릭하면 내용이 여기에 표시되며 직접 수정하고 저장할 수 있습니다."></textarea>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- 센서 추가 모달 -->
+<div class="modal-overlay" id="addSensorModal">
+<div class="modal">
+<div class="modal-header">
+<div class="modal-title">
+<span>➕</span> 새로운 센서 추가 및 핀 세팅
+</div>
+<button class="modal-close" onclick="closeAddSensorModal()">&times;</button>
+</div>
+
+<div class="form-group">
+<label>센서 이름</label>
+<input type="text" class="form-control" id="newSensorName" placeholder="예: 토양 수분 센서, 가스 센서">
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>통신/인터페이스 방식</label>
+<select class="form-control" id="newSensorCat" onchange="onNewSensorCatChange()">
+<option value="analog">아날로그 (ADC)</option>
+<option value="digital">디지털 (GPIO)</option>
+<option value="i2c">I2C 방식</option>
+<option value="uart">UART 방식</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Grove 연결 포트</label>
+<select class="form-control" id="newSensorPort">
+<!-- 옵션 동적 갱신 -->
+</select>
+</div>
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>측정 단위</label>
+<input type="text" class="form-control" id="newSensorUnit" placeholder="예: %, V, lux, ppm">
+</div>
+
+<div class="form-group">
+<label>아이콘</label>
+<select class="form-control" id="newSensorIcon">
+<option value="activity">⚡ 기본</option>
+<option value="droplet">💧 수분/액체</option>
+<option value="sun">☀️ 빛/조도</option>
+<option value="thermometer">🌡️ 온도</option>
+<option value="volume">🔊 사운드/소음</option>
+<option value="flame">🔥 열/불꽃</option>
+<option value="wind">🍃 공기/바람</option>
+<option value="magnet">🧲 자기/홀</option>
+</select>
+</div>
+</div>
+
+<div class="form-group" id="optAnalogGroup">
+<label>아날로그 값 읽기 옵션</label>
+<select class="form-control" id="optAnalogMode">
+<option value="percent">퍼센트 (0.0 ~ 100.0 %)</option>
+<option value="voltage">전압 (0.0 ~ 3.3 V)</option>
+<option value="raw">Raw ADC 값 (0 ~ 65535)</option>
+</select>
+</div>
+
+<div class="form-group" id="optDigitalGroup" style="display:none">
+<label>디지털 풀업/풀다운 옵션</label>
+<select class="form-control" id="optDigitalPull">
+<option value="pull_up">내부 풀업 (Pull-Up, 평상시 HIGH)</option>
+<option value="pull_down">내부 풀다운 (Pull-Down, 평상시 LOW)</option>
+</select>
+</div>
+
+<!-- 실시간 센서값 테스트 패널 -->
+<div class="test-panel">
+<div class="test-panel-header">
+<span style="font-size:0.75rem;font-weight:700;color:var(--text2)">현재 포트 센서값 테스트</span>
+<button class="btn btn-secondary btn-sm" onclick="testReadNewSensor()">
+<span>⚡</span> 값 읽어보기
+</button>
+</div>
+<div class="test-val-display" id="testReadResult">테스트 대기 중</div>
+</div>
+
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+<button class="btn btn-secondary" onclick="closeAddSensorModal()">취소</button>
+<button class="btn btn-accent" onclick="submitAddSensor()">센서 등록 완료</button>
+</div>
+</div>
+</div>
+
+<!-- 토스트 메시지 -->
+<div class="toast" id="toast"></div>
+
+<script>
+const ICONS={
+sun:'☀️',gauge:'🎛️',volume:'🔊',flame:'🔥',ruler:'📏',
+'droplet-temp':'🌡️',droplet:'💧','thermometer-water':'🌊',
+magnet:'🧲',cloud:'☁️',wind:'🍃',activity:'⚡',thermometer:'🌡️'
+};
+
+const COLOR_PALETTE=['#00d2ff','#00e676','#ffab40','#ff5252','#7a5cff','#e040fb','#ffd600','#1de9b6'];
+
+let sensorsConfigData={sensors:[],grove_ports:{}};
+let currentCategory='all';
+let collecting=false;
+let pollTimer=null;
+let dataCount=0;
+let startTime=0;
+
+// IDE 파일 탐색기 상태
+let currentFsDir='/';
+let currentEditingPath=null;
+
+// ── 실시간 캔버스 차트 ──
+class SciChart{
+constructor(canvas){
+this.canvas=canvas;this.ctx=canvas.getContext('2d');
+this.datasets={};this.maxPts=40;
+this.resize();
+window.addEventListener('resize',()=>this.resize());
+}
+resize(){
+const r=this.canvas.getBoundingClientRect();
+const dpr=window.devicePixelRatio||1;
+this.canvas.width=r.width*dpr;this.canvas.height=r.height*dpr;
+this.ctx.scale(dpr,dpr);
+this.w=r.width;this.h=r.height;
+this.draw();
+}
+addDS(id,label){
+const idx=Object.keys(this.datasets).length;
+this.datasets[id]={label,color:COLOR_PALETTE[idx%COLOR_PALETTE.length],data:[]};
+}
+removeDS(id){delete this.datasets[id];this.draw()}
+clearAll(){for(let k in this.datasets)this.datasets[k].data=[];this.draw()}
+push(id,val){
+if(!this.datasets[id])return;
+const d=this.datasets[id].data;
+d.push(val);
+if(d.length>this.maxPts)d.shift();
+}
+draw(){
+const ctx=this.ctx,w=this.w,h=this.h;
+ctx.clearRect(0,0,w,h);
+const p={t:25,r:20,b:30,l:50};
+const pw=w-p.l-p.r,ph=h-p.t-p.b;
+if(pw<=0||ph<=0)return;
+
+ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+for(let i=0;i<=4;i++){
+const y=p.t+ph*i/4;
+ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
+}
+
+let mn=Infinity,mx=-Infinity,hasData=false;
+for(let id in this.datasets){
+const d=this.datasets[id].data;
+if(d.length>0)hasData=true;
+for(let v of d){if(v<mn)mn=v;if(v>mx)mx=v}
+}
+if(!hasData||mn===mx){mn=0;mx=100}else{const pad=(mx-mn)*0.1||5;mn-=pad;mx+=pad}
+
+ctx.fillStyle='#8f94ba';ctx.font='10px sans-serif';ctx.textAlign='right';
+for(let i=0;i<=4;i++){
+const y=p.t+ph*i/4;
+const val=mx-(mx-mn)*i/4;
+ctx.fillText(val.toFixed(1),p.l-8,y+3);
+}
+
+for(let id in this.datasets){
+const ds=this.datasets[id];
+if(ds.data.length<2)continue;
+ctx.strokeStyle=ds.color;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';
+ctx.beginPath();
+for(let i=0;i<ds.data.length;i++){
+const x=p.l+pw*i/(this.maxPts-1);
+const y=p.t+ph-(ds.data[i]-mn)/(mx-mn)*ph;
+i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+}
+ctx.stroke();
+}
+
+let lx=p.l+5;
+ctx.font='11px sans-serif';
+for(let id in this.datasets){
+const ds=this.datasets[id];
+ctx.fillStyle=ds.color;ctx.fillRect(lx,7,10,10);
+ctx.fillStyle='#eef0f8';ctx.textAlign='left';
+ctx.fillText(ds.label,lx+14,16);
+lx+=ctx.measureText(ds.label).width+24;
+}
+}
+}
+const chart=new SciChart(document.getElementById('chart'));
+
+async function api(path,method='GET',body=null){
+const opt={method};
+if(body){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body)}
+try{
+const r=await fetch(path,opt);return await r.json();
+}catch(e){console.error('API Error:',e);return null}
+}
+
+// ── 데이터 로드 ──
+async function loadSensorsConfig(){
+const res=await api('/api/sensors/config');
+if(!res)return;
+sensorsConfigData=res;
+renderHardwareBoard();
+renderSensors();
+updateChartDatasets();
+}
+
+// ── 실물 보드 렌더링 ──
+function renderHardwareBoard(){
+const leftEl=document.getElementById('boardSideLeft');
+const rightEl=document.getElementById('boardSideRight');
+if(!leftEl||!rightEl)return;
+
+leftEl.innerHTML='<div class="board-side-title">◀ 왼쪽 포트 (SPI / UART / Digital)</div>';
+rightEl.innerHTML='<div class="board-side-title">오른쪽 포트 (I2C / Analog) ▶</div>';
+
+const ports=sensorsConfigData.grove_ports||{};
+const sensors=sensorsConfigData.sensors||[];
+
+const leftKeys=['SPI0','UART0','UART1','D16','D17','D18','D19','D20'];
+const rightKeys=['I2C0','I2C1','A0','A1','A2'];
+
+leftKeys.forEach(pk=>{if(ports[pk])renderPortCard(leftEl,pk,ports[pk],sensors)});
+rightKeys.forEach(pk=>{if(ports[pk])renderPortCard(rightEl,pk,ports[pk],sensors)});
+}
+
+function renderPortCard(container,portKey,p,sensors){
+const div=document.createElement('div');
+div.className='grove-port-card';
+
+const attached=sensors.filter(s=>s.port===portKey);
+if(attached.length>0&&attached.some(s=>s.selected)){
+div.classList.add('active');
+}
+
+div.innerHTML=`
+<div class="port-card-top">
+<span class="port-name">${p.name}</span>
+<span class="port-tag ${p.type}">${p.type.toUpperCase()}</span>
+</div>
+<div class="port-pins">${p.pins||''} · ${p.desc}</div>
+<div class="port-attached">${attached.map(s=>s.name).join(', ')||'미연결'}</div>
+`;
+container.appendChild(div);
+}
+
+function filterCategory(cat){
+currentCategory=cat;
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+btn.classList.toggle('active',btn.getAttribute('onclick').includes(`'${cat}'`));
+});
+renderSensors();
+}
+
+function renderSensors(){
+const grid=document.getElementById('sensorGrid');
+grid.innerHTML='';
+
+const allSensors=sensorsConfigData.sensors||[];
+const filtered=currentCategory==='all'?allSensors:allSensors.filter(s=>s.category===currentCategory);
+
+const selectedCount=allSensors.filter(s=>s.selected).length;
+document.getElementById('selectedCountBadge').textContent=`${selectedCount}개 활성`;
+
+filtered.forEach(s=>{
+const div=document.createElement('div');
+div.className='card sensor-card'+(s.selected?' selected':'');
+
+div.onclick=(e)=>{
+if(e.target.tagName==='SELECT'||e.target.closest('.sensor-port-selector'))return;
+toggleSensor(s.id);
+};
+
+let portOptionsHtml='';
+if(s.available_ports&&s.available_ports.length>0){
+portOptionsHtml=s.available_ports.map(pk=>{
+const pInfo=sensorsConfigData.grove_ports[pk]||{name:pk};
+return `<option value="${pk}" ${s.port===pk?'selected':''}>${pInfo.name}</option>`;
+}).join('');
+}else{
+portOptionsHtml=`<option value="${s.port}" selected>${s.port_label||s.port}</option>`;
+}
+
+const customDeleteBtn=s.custom?`<span style="color:var(--red);cursor:pointer;font-size:0.8rem;margin-left:4px" onclick="event.stopPropagation();deleteCustomSensor('${s.id}')">🗑️</span>`:'';
+
+div.innerHTML=`
+<div>
+<div class="sensor-card-top">
+<span class="icon">${ICONS[s.icon]||'⚡'}</span>
+<div style="display:flex;align-items:center;gap:6px">
+${customDeleteBtn}
+<div class="sensor-toggle"></div>
+</div>
+</div>
+<div class="name">${s.name}</div>
+<div style="font-size:0.68rem;color:var(--text2);margin-top:1px">${s.range?('범위: '+s.range):''}</div>
+<div class="value" id="sv_${s.id}">--<span class="unit">${s.unit}</span></div>
+</div>
+
+<div class="sensor-port-selector" onclick="event.stopPropagation()">
+<span class="port-label">포트:</span>
+<select class="port-select" onchange="changeSensorPort('${s.id}', this.value)">
+${portOptionsHtml}
+</select>
+</div>
+`;
+grid.appendChild(div);
+});
+}
+
+async function changeSensorPort(sensorId,newPort){
+toast(`센서 포트를 ${newPort}(으)로 변경 중...`,'idle');
+const res=await api('/api/sensor/configure','POST',{sensor_id:sensorId,port:newPort});
+if(res&&res.ok){
+toast(`✅ [${newPort}] 포트 연결 성공`,'success');
+const s=sensorsConfigData.sensors.find(x=>x.id===sensorId);
+if(s)s.port=newPort;
+renderHardwareBoard();
+}else{
+toast(res?res.msg:'포트 변경 실패','error');
+}
+}
+
+async function toggleSensor(id){
+const s=sensorsConfigData.sensors.find(x=>x.id===id);
+if(!s)return;
+s.selected=!s.selected;
+await api('/api/sensor/select','POST',{id,selected:s.selected});
+renderSensors();
+renderHardwareBoard();
+updateChartDatasets();
+}
+
+function updateChartDatasets(){
+const sensors=sensorsConfigData.sensors||[];
+const activeIds=new Set(sensors.filter(s=>s.selected).map(s=>s.id));
+for(let id in chart.datasets){if(!activeIds.has(id))chart.removeDS(id)}
+sensors.filter(s=>s.selected).forEach(s=>{
+if(!chart.datasets[s.id])chart.addDS(s.id,s.name);
+});
+chart.draw();
+}
+
+// ── 모달: 센서 추가 & 즉시 테스트 읽기 ──
+function openAddSensorModal(){
+document.getElementById('addSensorModal').classList.add('open');
+onNewSensorCatChange();
+}
+
+function closeAddSensorModal(){
+document.getElementById('addSensorModal').classList.remove('open');
+}
+
+function onNewSensorCatChange(){
+const cat=document.getElementById('newSensorCat').value;
+const portSel=document.getElementById('newSensorPort');
+portSel.innerHTML='';
+
+const availMap={
+analog:['A0','A1','A2'],
+digital:['D16','D17','D18','D19','D20'],
+i2c:['I2C0','I2C1'],
+uart:['UART0','UART1']
+};
+
+const ports=availMap[cat]||['A0'];
+ports.forEach(pk=>{
+const pInfo=sensorsConfigData.grove_ports[pk]||{name:pk};
+const opt=document.createElement('option');
+opt.value=pk;opt.textContent=pInfo.name;
+portSel.appendChild(opt);
+});
+
+document.getElementById('optAnalogGroup').style.display=cat==='analog'?'block':'none';
+document.getElementById('optDigitalGroup').style.display=cat==='digital'?'block':'none';
+document.getElementById('testReadResult').textContent='테스트 대기 중';
+}
+
+async function testReadNewSensor(){
+const cat=document.getElementById('newSensorCat').value;
+const port=document.getElementById('newSensorPort').value;
+const options={
+mode:document.getElementById('optAnalogMode').value,
+pull:document.getElementById('optDigitalPull').value
+};
+
+document.getElementById('testReadResult').textContent='측정 중...';
+const res=await api('/api/sensor/test','POST',{category:cat,port,options});
+if(res&&res.ok){
+if(cat==='analog'){
+document.getElementById('testReadResult').innerHTML=`값: <b>${res.value}</b> (전압: ${res.voltage}V, Raw: ${res.raw})`;
+}else if(cat==='digital'){
+document.getElementById('testReadResult').innerHTML=`상태: <b>${res.state_str}</b>`;
+}else if(cat==='i2c'){
+document.getElementById('testReadResult').innerHTML=`발견 장치(${res.count}개): <b>${res.devices.join(', ')||'없음'}</b>`;
+}else{
+document.getElementById('testReadResult').innerHTML=`수신: <b>${res.value}</b>`;
+}
+}else{
+document.getElementById('testReadResult').textContent='읽기 오류: '+(res?res.error:'응답 없음');
+}
+}
+
+async function submitAddSensor(){
+const name=document.getElementById('newSensorName').value.trim();
+if(!name){toast('센서 이름을 입력해주세요','error');return}
+
+const unit=document.getElementById('newSensorUnit').value.trim();
+const cat=document.getElementById('newSensorCat').value;
+const port=document.getElementById('newSensorPort').value;
+const icon=document.getElementById('newSensorIcon').value;
+const options={
+mode:document.getElementById('optAnalogMode').value,
+pull:document.getElementById('optDigitalPull').value
+};
+
+const res=await api('/api/sensor/custom/add','POST',{
+name,unit,category:cat,port,icon,options
+});
+
+if(res&&res.ok){
+toast(`✅ 센서 [${name}] 등록 완료!`,'success');
+closeAddSensorModal();
+await loadSensorsConfig();
+}else{
+toast('센서 등록 실패','error');
+}
+}
+
+async function deleteCustomSensor(id){
+if(!confirm('이 사용자 정의 센서를 삭제하시겠습니까?'))return;
+const res=await api('/api/sensor/custom/delete','POST',{id});
+if(res&&res.ok){
+toast('센서를 삭제했습니다','idle');
+await loadSensorsConfig();
+}
+}
+
+// ── 측정 간격 스마트 스텝 & 프리셋 ──
+function stepInterval(delta){
+const input=document.getElementById('intervalInput');
+let cur=parseFloat(input.value)||1.0;
+if(delta>0){
+if(cur<0.999){
+cur+=0.1;
+}else{
+cur+=1.0;
+}
+}else{
+if(cur<=1.001){
+cur=Math.max(0.1, cur-0.1);
+}else{
+cur=Math.max(1.0, cur-1.0);
+}
+}
+cur=Math.round(cur*10)/10;
+input.value=cur.toFixed(1);
+onIntervalInputChange();
+}
+
+function setIntervalVal(val){
+const input=document.getElementById('intervalInput');
+const num=parseFloat(val)||1.0;
+input.value=num.toFixed(1);
+onIntervalInputChange();
+}
+
+function onIntervalInputChange(){
+const input=document.getElementById('intervalInput');
+let v=parseFloat(input.value);
+if(isNaN(v)||v<0.1)v=0.1;
+if(v>60.0)v=60.0;
+input.step=v<1.0?'0.1':'1.0';
+}
+
+function onIntervalKeyDown(e){
+if(e.key==='ArrowUp'){
+e.preventDefault();
+stepInterval(1);
+}else if(e.key==='ArrowDown'){
+e.preventDefault();
+stepInterval(-1);
+}
+}
+
+// ── 측정 시작 / 정지 ──
+async function startCollect(){
+const interval=parseFloat(document.getElementById('intervalInput').value)||1.0;
+const decVal=document.getElementById('decimalSelect')?parseInt(document.getElementById('decimalSelect').value):-1;
+const res=await api('/api/start','POST',{interval, decimals: decVal});
+if(!res||!res.ok){toast(res?res.msg:'수집 시작 실패','error');return}
+collecting=true;dataCount=0;startTime=Date.now();
+chart.clearAll();updateChartDatasets();
+updateUIState(true);
+const decMsg=decVal>=0?`(소수점 ${decVal}자리)`:'(자동)';
+toast(`실험 데이터 수집을 시작합니다. 간격: ${interval}s ${decMsg}`,'success');
+startPolling(interval);
+}
+
+async function stopCollect(){
+const res=await api('/api/stop','POST');
+collecting=false;
+updateUIState(false);
+stopPolling();
+toast('데이터 수집이 중지되었습니다','idle');
+loadFiles();
+loadFsTree(currentFsDir);
+}
+
+function updateUIState(isCollecting){
+const badge=document.getElementById('statusBadge');
+const text=document.getElementById('statusText');
+const btnStart=document.getElementById('btnStart');
+const btnStop=document.getElementById('btnStop');
+if(isCollecting){
+badge.className='status-badge active';text.textContent='측정 중';
+btnStart.disabled=true;btnStop.disabled=false;
+}else{
+badge.className='status-badge idle';text.textContent='대기 중';
+btnStart.disabled=false;btnStop.disabled=true;
+}
+}
+
+function startPolling(intervalSec){
+stopPolling();
+const ms=Math.max(200,Math.round(intervalSec*1000));
+pollTimer=setInterval(async()=>{
+const res=await api('/api/data/live');
+if(!res)return;
+if(res.data){
+const decSelect=document.getElementById('decimalSelect');
+const decVal=decSelect?parseInt(decSelect.value):-1;
+for(let sid in res.data){
+const val=res.data[sid];
+if(val!==null&&val!==undefined){
+let displayVal=val;
+if(typeof val==='number'&&!isNaN(val)){
+if(sid==='hall'){
+displayVal=parseInt(val);
+}else if(decVal>=0){
+displayVal=val.toFixed(decVal);
+}else{
+const s=sensorsConfigData.sensors.find(x=>x.id===sid);
+const defDec=(s&&s.default_decimals!==undefined)?s.default_decimals:2;
+displayVal=val.toFixed(defDec);
+}
+}
+const el=document.getElementById('sv_'+sid);
+const s=sensorsConfigData.sensors.find(x=>x.id===sid);
+if(el&&s)el.innerHTML=`${displayVal}<span class="unit">${s.unit}</span>`;
+chart.push(sid,val);
+}
+}
+chart.draw();
+}
+dataCount++;
+document.getElementById('statSamples').textContent=dataCount;
+if(startTime>0){
+const sec=Math.floor((Date.now()-startTime)/1000);
+const m=String(Math.floor(sec/60)).padStart(2,'0');
+const s=String(sec%60).padStart(2,'0');
+document.getElementById('statElapsed').textContent=`${m}:${s}`;
+}
+},ms);
+}
+
+function stopPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+
+function clearChart(){
+chart.clearAll();dataCount=0;
+document.getElementById('statSamples').textContent='0';
+document.getElementById('statElapsed').textContent='00:00';
+toast('차트를 초기화했습니다','idle');
+}
+
+// ── 이력 CSV 파일 관리 (삭제 버튼 완전 수정) ──
+async function loadFiles(){
+const files=await api('/api/files');
+const el=document.getElementById('fileList');
+if(!files||files.length===0){
+el.innerHTML='<div style="color:var(--text2);text-align:center;padding:20px;font-size:0.85rem">저장된 데이터 파일이 없습니다.</div>';
+return;
+}
+el.innerHTML=files.map(f=>`
+<div class="file-item">
+<div class="file-info">
+<span>📄</span>
+<div>
+<div class="file-name">${f.name}</div>
+<div class="file-size">${f.size_str}</div>
+</div>
+</div>
+<div class="file-actions">
+<button class="btn btn-secondary btn-sm" onclick="downloadCsvFile('${f.name}')"><span>📥</span> CSV 받기</button>
+<button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:rgba(239,68,68,0.3)" onclick="promptDeleteHistoryFile('${f.name}', this)">삭제</button>
+</div>
+</div>
+`).join('');
+}
+
+function promptDeleteHistoryFile(filename, btnEl){
+const container=btnEl?btnEl.closest('.file-actions'):null;
+if(!container){
+executeDeleteHistoryFile(filename);
+return;
+}
+container.innerHTML=`
+<span style="color:var(--red);font-size:0.75rem;font-weight:700">삭제할까요?</span>
+<button class="btn btn-sm" style="background:var(--red);color:#fff;padding:2px 8px;font-size:0.72rem" onclick="executeDeleteHistoryFile('${filename}')">확인</button>
+<button class="btn btn-secondary btn-sm" style="padding:2px 6px;font-size:0.72rem" onclick="loadFiles()">취소</button>
+`;
+}
+
+async function executeDeleteHistoryFile(filename){
+toast(`[${filename}] 삭제 처리 중...`,'idle');
+try{
+let res=await api(`/api/file/delete?file=${encodeURIComponent(filename)}`,'POST',{filename});
+if(!res||!res.ok){
+res=await api('/api/fs/delete','POST',{path:'/data/'+filename});
+}
+if(res&&res.ok){
+toast(`✅ [${filename}] 파일이 삭제되었습니다`,'success');
+}else{
+toast(`삭제 실패: ${(res&&res.msg)?res.msg:'오류'}`,'error');
+}
+}catch(e){
+toast(`삭제 요청 오류: ${e.message}`,'error');
+}
+await loadFiles();
+if(typeof loadFsTree==='function'){
+loadFsTree(currentFsDir);
+}
+}
+
+async function downloadCsvFile(filename){
+toast(`[${filename}] 로컬 컴퓨터로 다운로드 중...`,'idle');
+try{
+const res=await fetch(`/api/file/${encodeURIComponent(filename)}?format=csv`);
+if(!res.ok) throw new Error('서버 응답 오류 ('+res.status+')');
+const blob=await res.blob();
+const url=window.URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.style.display='none';
+a.href=url;
+a.download=filename;
+document.body.appendChild(a);
+a.click();
+setTimeout(()=>{
+window.URL.revokeObjectURL(url);
+document.body.removeChild(a);
+},300);
+toast(`✅ [${filename}] PC 다운로드 완료!`,'success');
+}catch(e){
+console.error('Download error:',e);
+// 브라우저 직접 내비게이션 대체
+const a=document.createElement('a');
+a.href=`/api/file/${encodeURIComponent(filename)}?format=csv`;
+a.download=filename;
+a.target='_blank';
+document.body.appendChild(a);
+a.click();
+setTimeout(()=>document.body.removeChild(a),300);
+toast(`다운로드 시도: ${filename}`,'idle');
+}
+}
+
+// 하위 호환 및 직접 호출용 함수
+async function deleteHistoryFile(filename){
+executeDeleteHistoryFile(filename);
+}
+
+async function deleteAllHistoryFiles(){
+if(!confirm('저장된 모든 실험 결과 CSV 파일을 삭제하시겠습니까?'))return;
+toast('모든 이력 파일 삭제 중...','idle');
+try{
+const res=await api('/api/files/delete_all','POST',{});
+if(res&&res.ok){
+toast(`✅ 모든 CSV 파일(${res.count||0}건) 삭제 완료`,'success');
+}else{
+toast('전체 삭제 실패','error');
+}
+}catch(e){
+toast(`삭제 오류: ${e.message}`,'error');
+}
+await loadFiles();
+if(typeof loadFsTree==='function'){
+loadFsTree(currentFsDir);
+}
+}
+
+// ── Pico 파일 탐색기 & 웹 에디터 (IDE 기능) ──
+function renderFsBreadcrumbs(dirPath){
+const pathEl=document.getElementById('ideCurrentPath');
+if(!pathEl)return;
+const clean=dirPath.replace(/\/+/g,'/');
+const parts=clean.split('/').filter(Boolean);
+
+let html=`<span style="cursor:pointer;color:var(--accent);font-weight:700" onclick="loadFsTree('/')" title="루트 폴더로 이동">🏠 루트(/)</span>`;
+let accum='';
+for(let i=0;i<parts.length;i++){
+accum+='/'+parts[i];
+const isLast=(i===parts.length-1);
+const target=accum;
+html+=` <span style="color:var(--text2);margin:0 2px">/</span> `;
+if(isLast){
+html+=`<span style="color:var(--text);font-weight:700">${parts[i]}</span>`;
+}else{
+html+=`<span style="cursor:pointer;color:var(--accent);font-weight:600" onclick="loadFsTree('${target}')">${parts[i]}</span>`;
+}
+}
+pathEl.innerHTML=html;
+}
+
+function navigateFsUp(){
+const clean=currentFsDir.replace(/\/+/g,'/');
+const parts=clean.split('/').filter(Boolean);
+parts.pop();
+const parentDir=parts.length>0?'/'+parts.join('/'):'/';
+loadFsTree(parentDir);
+}
+
+async function loadFsTree(dirPath){
+currentFsDir=dirPath||'/';
+if(!currentFsDir.startsWith('/'))currentFsDir='/'+currentFsDir;
+if(currentFsDir.length>1&&currentFsDir.endsWith('/'))currentFsDir=currentFsDir.slice(0,-1);
+
+renderFsBreadcrumbs(currentFsDir);
+
+const treeEl=document.getElementById('ideFileTree');
+treeEl.innerHTML='<div style="padding:10px;color:var(--text2);font-size:0.75rem">목록 불러오는 중...</div>';
+
+const res=await api(`/api/fs/list?dir=${encodeURIComponent(currentFsDir)}`);
+treeEl.innerHTML='';
+
+// 상위 폴더로 이동 (루트가 아닐 때 최상단 배치)
+if(currentFsDir!=='/'&&currentFsDir!==''){
+const upDiv=document.createElement('div');
+upDiv.className='ide-tree-item';
+upDiv.style.cssText='background:rgba(56,189,248,0.06);font-weight:700;border-bottom:1px solid rgba(255,255,255,0.05);color:var(--accent)';
+upDiv.innerHTML='<div class="ide-tree-name"><span>⬆️</span> <span>.. (상위 폴더로 이동)</span></div>';
+upDiv.onclick=navigateFsUp;
+treeEl.appendChild(upDiv);
+}
+
+if(!res||!res.ok||!res.items||res.items.length===0){
+const emptyDiv=document.createElement('div');
+emptyDiv.style.cssText='padding:14px;color:var(--text2);font-size:0.75rem;text-align:center';
+emptyDiv.textContent='이 폴더는 비어 있습니다.';
+treeEl.appendChild(emptyDiv);
+return;
+}
+
+res.items.forEach(it=>{
+const div=document.createElement('div');
+div.className='ide-tree-item';
+if(currentEditingPath===it.path){
+div.classList.add('active');
+}
+const icon=it.is_dir?'📁':(it.name.endsWith('.py')?'🐍':(it.name.endsWith('.csv')?'📊':'📄'));
+div.innerHTML=`
+<div class="ide-tree-name">
+<span>${icon}</span>
+<span>${it.name}</span>
+</div>
+<div style="display:flex;align-items:center;gap:4px">
+<span style="font-size:0.68rem;color:var(--text2)">${it.size_str}</span>
+<span class="ide-tree-del" onclick="event.stopPropagation();deleteFsItem('${it.path}')" title="삭제">🗑️</span>
+</div>
+`;
+
+div.onclick=()=>{
+if(it.is_dir){
+loadFsTree(it.path);
+}else{
+document.querySelectorAll('.ide-tree-item').forEach(el=>el.classList.remove('active'));
+div.classList.add('active');
+openFsFile(it.path);
+}
+};
+treeEl.appendChild(div);
+});
+}
+
+async function openFsFile(filePath){
+document.getElementById('ideCurrentFileName').textContent=filePath;
+document.getElementById('ideEditorText').value='파일 내용을 불러오는 중...';
+document.getElementById('btnSaveFile').disabled=true;
+const closeBtn=document.getElementById('btnCloseFile');
+if(closeBtn)closeBtn.style.display='inline-flex';
+const dlBtn=document.getElementById('btnDownloadFile');
+if(dlBtn)dlBtn.style.display='inline-flex';
+
+const res=await api(`/api/fs/read?path=${encodeURIComponent(filePath)}`);
+if(res&&res.ok){
+currentEditingPath=filePath;
+document.getElementById('ideEditorText').value=res.content;
+document.getElementById('btnSaveFile').disabled=false;
+toast(`[${filePath}] 로드 완료`,'idle');
+}else{
+document.getElementById('ideEditorText').value='파일을 열 수 없습니다.';
+toast('파일 읽기 실패','error');
+}
+}
+
+function closeEditorFile(){
+currentEditingPath=null;
+document.getElementById('ideCurrentFileName').textContent='파일을 선택해주세요';
+document.getElementById('ideEditorText').value='';
+document.getElementById('ideEditorText').placeholder='Pico 파일 목록에서 .py, .html, .csv 등의 텍스트 파일을 클릭하면 내용이 여기에 표시되며 직접 수정하고 저장할 수 있습니다.';
+document.getElementById('btnSaveFile').disabled=true;
+const closeBtn=document.getElementById('btnCloseFile');
+if(closeBtn)closeBtn.style.display='none';
+const dlBtn=document.getElementById('btnDownloadFile');
+if(dlBtn)dlBtn.style.display='none';
+document.querySelectorAll('.ide-tree-item').forEach(el=>el.classList.remove('active'));
+toast('파일을 닫았습니다','idle');
+}
+
+function downloadCurrentFile(){
+if(!currentEditingPath)return;
+const fname=currentEditingPath.split('/').pop()||'file.txt';
+const content=document.getElementById('ideEditorText').value;
+const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+const url=window.URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.style.display='none';
+a.href=url;
+a.download=fname;
+document.body.appendChild(a);
+a.click();
+setTimeout(()=>{
+window.URL.revokeObjectURL(url);
+document.body.removeChild(a);
+},200);
+toast(`✅ [${fname}] PC 다운로드 완료!`,'success');
+}
+
+async function saveCurrentFile(){
+if(!currentEditingPath)return;
+const content=document.getElementById('ideEditorText').value;
+toast(`[${currentEditingPath}] 저장 중...`,'idle');
+const res=await api('/api/fs/save','POST',{path:currentEditingPath,content});
+if(res&&res.ok){
+toast(`✅ [${currentEditingPath}] 저장 성공!`,'success');
+loadFsTree(currentFsDir);
+}else{
+toast('파일 저장 실패','error');
+}
+}
+
+async function deleteFsItem(filePath){
+if(!confirm(`피코에서 [${filePath}] 항목을 영구 삭제하시겠습니까?`))return;
+const res=await api('/api/fs/delete','POST',{path:filePath});
+if(res&&res.ok){
+toast(`[${filePath}] 삭제 완료`,'idle');
+if(currentEditingPath===filePath){
+closeEditorFile();
+}
+loadFsTree(currentFsDir);
+loadFiles();
+}else{
+toast('삭제 실패','error');
+}
+}
+
+function toast(msg,type='idle'){
+const el=document.getElementById('toast');
+el.textContent=msg;
+el.className=`toast show ${type}`;
+setTimeout(()=>{el.className='toast'},2500);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+loadSensorsConfig();
+loadFiles();
+loadFsTree('/');
+});
+</script>
+</body>
+</html>
