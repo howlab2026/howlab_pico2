@@ -846,24 +846,43 @@ box-shadow:0 3px 0 var(--ink);
 
 <!-- 탭 3: 탐구 보고서 초안 작성 & AI 루브릭 피드백 -->
 <div class="coach-pane" id="cpane_draft">
+<div class="ai-meta-bar" style="margin-bottom:10px;background:var(--butter-paper)">
+<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+<span style="font-size:0.75rem;font-weight:900">🧪 표준 실험 샘플 품질 테스트:</span>
+<button class="btn btn-secondary btn-sm" onclick="loadStandardSample('temp')">🌡️ 온도 변화 샘플</button>
+<button class="btn btn-secondary btn-sm" onclick="loadStandardSample('distance')">📏 거리 이동 샘플</button>
+</div>
+<button class="btn btn-secondary btn-sm" onclick="toggleCoachJsonPreview()">{ } AI 전송 통계 JSON 보기</button>
+</div>
+<pre id="coachJsonPreview" style="display:none;background:#2b241f;color:#f6e7c8;padding:10px 12px;border-radius:10px;border:2px solid var(--ink);font-size:0.72rem;overflow-x:auto;margin-bottom:10px;max-height:170px"></pre>
 <div class="draft-grid">
 <div class="draft-box">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-<strong style="font-size:0.84rem">✍️ 내 탐구 보고서 초안 작성</strong>
-<button class="btn btn-secondary btn-sm" onclick="autoFillDraftFromStats()">✨ 측정값으로 초안 자동 채우기</button>
+<strong style="font-size:0.84rem">✍️ 탐구 보고서 초안 (5단 구조)</strong>
+<button class="btn btn-secondary btn-sm" onclick="autoFillDraftFromStats()">✨ 5단 초안 자동 생성</button>
+</div>
+<div class="form-row" style="margin-bottom:8px">
+<div class="form-group" style="margin-bottom:0">
+<label>실험 주제 / 목적</label>
+<input type="text" class="form-control" id="coachExpTopic" placeholder="예: 온수의 냉각 곡선 및 열평형 탐구" style="padding:6px 9px;font-size:0.76rem">
+</div>
+<div class="form-group" style="margin-bottom:0">
+<label>교과 이론값 / 기준값 (선택)</label>
+<input type="text" class="form-control" id="coachTheoryVal" placeholder="예: 25.0 (실온 평형) 또는 7.0 (중성 pH)" style="padding:6px 9px;font-size:0.76rem">
+</div>
 </div>
 <div class="form-group" style="margin-bottom:8px">
-<label>탐구 주제 / 가설 (선택)</label>
-<input type="text" class="form-control" id="draftHypothesis" placeholder="예: 토양 수분이 30% 미만으로 떨어지면 자동 펌프가 작동해 수분이 회복될 것이다." style="padding:6px 9px;font-size:0.78rem">
+<label>탐구 가설</label>
+<input type="text" class="form-control" id="draftHypothesis" placeholder="예: 시간이 지날수록 온수의 온도는 실온(25°C)을 향해 점차 하강할 것이다." style="padding:6px 9px;font-size:0.76rem">
 </div>
 <div class="form-group" style="margin-bottom:8px">
-<label>실험 결과 해석 및 고찰 초안</label>
-<textarea class="ai-report-textarea" id="draftBody" style="min-height:175px" placeholder="측정된 평균/최고/최저값, 그래프 추세(기울기), 발생한 오차나 이상치 원인, 결론 및 개선 아이디어를 자유롭게 작성한 뒤 [🎯 AI 초안 피드백 받기]를 눌러보세요!"></textarea>
+<label>보고서 초안 ([실험 목적–가설 검증–데이터 요약–오차 분석–결론])</label>
+<textarea class="ai-report-textarea" id="draftBody" style="min-height:190px" placeholder="[1. 실험 목적] ...&#10;[2. 가설 검증] ...&#10;[3. 데이터 요약] ...&#10;[4. 오차 분석] ...&#10;[5. 결론] ..."></textarea>
 </div>
 <div style="display:flex;gap:7px;flex-wrap:wrap">
 <button class="btn btn-ai btn-sm" onclick="evaluateDraftWithAi()">🎯 AI 초안 피드백 받기</button>
 <button class="btn btn-start btn-sm" onclick="copyDraftText()">📋 초안 복사</button>
-<button class="btn btn-secondary btn-sm" id="btnGeminiDraft" onclick="runGeminiDraftCoaching()">✨ 온라인 Gemini 첨삭</button>
+<button class="btn btn-secondary btn-sm" id="btnGeminiDraft" onclick="runGeminiDraftCoaching()">✨ 클라우드 LLM(Gemini) 심화 피드백</button>
 </div>
 </div>
 <div class="draft-box">
@@ -3129,30 +3148,146 @@ toast(`🧠 AI 실시간 코칭이 최신 데이터(${an.sampleCount}샘플)로 
 }
 }
 
+function buildStructuredLlmPayload(an, topic, theoryVal, hypothesis){
+const refNum=parseFloat(theoryVal);
+const hasRef=!isNaN(refNum);
+return {
+schema:'howlab-mbl-ai-coaching-v3.3',
+design_note:'원시(Raw) 시계열 대신 핵심 통계 요약치만 JSON 구조화하여 전송(할루시네이션 최소화)',
+experiment_topic:(topic||'').trim()||(an.results[0]?`${an.results[0].name} 변화 탐구 실험`:'과학실험 센서 데이터 분석'),
+hypothesis:(hypothesis||'').trim()||'미입력',
+curriculum_theory_reference:hasRef?refNum:((theoryVal||'').trim()||'미입력'),
+measurement_summary:{
+source:an.source,
+duration_s:+an.duration.toFixed(2),
+sample_count:an.sampleCount,
+reliability_grade:an.grade,
+total_outliers:an.totalOutliers
+},
+sensor_statistics:an.results.map(r=>{
+const avgRate=an.duration>0?((r.netChange)/an.duration):0;
+let theoryDiff=null,theoryErrPct=null;
+if(hasRef){
+theoryDiff=+(r.mean-refNum).toFixed(3);
+if(Math.abs(refNum)>1e-6)theoryErrPct=+((Math.abs(r.mean-refNum)/Math.abs(refNum))*100).toFixed(2);
+}
+return {
+sensor_id:r.sid,name:r.name,unit:r.unit,
+max:+r.max.toFixed(3),min:+r.min.toFixed(3),mean:+r.mean.toFixed(3),
+median:+r.median.toFixed(3),std:+r.std.toFixed(3),cv_pct:+r.cv.toFixed(2),
+avg_change_rate_per_s:+avgRate.toFixed(4),
+trendline_slope_per_s:+r.slope.toFixed(4),
+r_squared:+r.r2.toFixed(3),
+trend_pattern:r.trendLabel,
+domain_interpretation:r.domainStatus,
+theory_diff:theoryDiff,
+theory_error_pct:theoryErrPct,
+outlier_count:r.outliers.length,
+outliers:r.outliers.slice(0,5).map(o=>({time_s:+o.t.toFixed(1),value:+o.val.toFixed(2),reason:o.reason})),
+physical_error_cause:r.outlierCause
+};
+}),
+correlations:an.correlations.map(c=>({pair:`${c.a} <-> ${c.b}`,pearson_r:+c.r.toFixed(3),relation:`${c.strength} ${c.dir}`}))
+};
+}
+
+function toggleCoachJsonPreview(){
+const pre=document.getElementById('coachJsonPreview');
+if(!pre)return;
+if(pre.style.display==='block'){pre.style.display='none';return;}
+const ds=getActiveAnalysisDataset();
+const an=ds?analyzeDataset(ds):lastCoachAnalysis;
+if(!an){toast('⚠️ 먼저 데이터를 수집하거나 [🌡️ 온도 변화 샘플] / [📏 거리 이동 샘플]을 눌러주세요','error');return;}
+const payload=buildStructuredLlmPayload(
+an,
+document.getElementById('coachExpTopic')?.value,
+document.getElementById('coachTheoryVal')?.value,
+document.getElementById('draftHypothesis')?.value
+);
+pre.textContent=JSON.stringify(payload,null,2);
+pre.style.display='block';
+playSfx('click');
+}
+
+function loadStandardSample(kind){
+const SAMPLES={
+temp:{
+topic:'온수의 냉각 곡선과 뉴턴의 냉각 법칙·열평형 탐구',
+theory:'25.0',
+hypothesis:'온수는 초기 온도 차가 클수록 빠르게 식으며 시간이 지날수록 실온(25.0°C)을 향해 하강할 것이다.',
+sid:'ds18b20',
+times:[0,2,4,6,8,10,12,14,16,18,20],
+vals:[68.5,65.2,62.1,59.4,56.8,31.2,52.3,50.4,48.7,47.2,45.9]
+},
+distance:{
+topic:'등속 직선 운동하는 수레의 시간-거리 그래프 및 속력 분석',
+theory:'50.0',
+hypothesis:'일정한 속력(이론값 50.0 mm/s)으로 이동하는 물체의 시간-거리 그래프는 직선이며 기울기가 속력과 같을 것이다.',
+sid:'vl53l0x_tof',
+times:[0,1,2,3,4,5,6,7,8,9],
+vals:[102,151,203,249,302,351,640,452,499,551]
+}
+};
+const sp=SAMPLES[kind];
+if(!sp)return;
+const sMeta=(sensorsConfigData.sensors||[]).find(s=>s.id===sp.sid)||{id:sp.sid,name:sp.sid,unit:kind==='temp'?'°C':'mm'};
+sessionLog={source:`표준 실험 샘플 (${kind==='temp'?'온도 변화':'거리 이동'})`,interval:sp.times[1]-sp.times[0],times:[...sp.times],series:{[sp.sid]:[...sp.vals]}};
+chart.clearAll();
+for(let k in chart.datasets)chart.removeDS(k);
+chart.addDS(sp.sid,sMeta.name,sMeta.unit);
+sp.vals.forEach(v=>chart.push(sp.sid,v));
+chart.draw();
+updateLiveStatsBar();
+document.getElementById('statSamples').textContent=sp.vals.length;
+document.getElementById('coachExpTopic').value=sp.topic;
+document.getElementById('coachTheoryVal').value=sp.theory;
+document.getElementById('draftHypothesis').value=sp.hypothesis;
+runLiveCoaching(false);
+autoFillDraftFromStats();
+const pre=document.getElementById('coachJsonPreview');
+if(pre&&pre.style.display==='block'){
+const an=analyzeDataset(sessionLog);
+pre.textContent=JSON.stringify(buildStructuredLlmPayload(an,sp.topic,sp.theory,sp.hypothesis),null,2);
+}
+playSfx('quest');
+toast(`🧪 [${kind==='temp'?'온도 변화':'거리 이동'}] 표준 샘플을 불러와 핵심 통계·추세선·5단 보고서 피드백을 검증했습니다!`,'success');
+}
+
 function autoFillDraftFromStats(){
 const ds=getActiveAnalysisDataset();
-if(!ds){toast('⚠️ 먼저 [▶ 실험 수집 시작]으로 데이터를 3개 이상 수집해주세요','error');return;}
+if(!ds){toast('⚠️ 먼저 [▶ 실험 수집 시작]으로 데이터를 3개 이상 수집하거나 표준 샘플을 불러오세요','error');return;}
 const an=analyzeDataset(ds);
 lastCoachAnalysis=an;
 const r=an.results[0];
+const topic=(document.getElementById('coachExpTopic')?.value||'').trim()||`${r.name} 변화 특성 및 교과 원리 검증 실험`;
+const theoryRaw=(document.getElementById('coachTheoryVal')?.value||'').trim();
 const hypEl=document.getElementById('draftHypothesis');
-const bodyEl=document.getElementById('draftBody');
 if(hypEl&&!hypEl.value.trim()){
-hypEl.value=`${r.name}의 변화를 실시간으로 측정하면 실험 조건에 따라 일정한 추세를 보일 것이다.`;
+hypEl.value=`${r.name}의 측정값은 실험 조건에 따라 일정한 추세선 기울기와 변화율을 보일 것이다.`;
 }
-let draft=`[실험 결과 요약]\n약 ${an.duration.toFixed(1)}초 동안 총 ${an.sampleCount}회 측정한 결과, ${r.name}은(는) 최저 ${r.min.toFixed(2)} ${r.unit}에서 최고 ${r.max.toFixed(2)} ${r.unit} 범위로 분포하였으며 평균 ${r.mean.toFixed(2)} ${r.unit}(표준편차 ${r.std.toFixed(2)})를 기록하였다. `;
-draft+=`선형 추세선 기울기는 ${r.slope>=0?'+':''}${r.slope.toFixed(4)} ${r.unit}/초(R²=${r.r2.toFixed(2)})로 '${r.trendLabel}' 특성을 나타냈다.\n\n`;
-draft+=`[과학적 해석 및 오차 원인]\n${r.principle} 특성에 따라 본 결과는 '${r.domainStatus}'에 해당한다. `;
+const hyp=hypEl?hypEl.value.trim():'';
+const avgRate=an.duration>0?(r.netChange/an.duration):0;
+const theoryNum=parseFloat(theoryRaw);
+let theoryNote='';
+if(!isNaN(theoryNum)){
+const diff=r.mean-theoryNum;
+const pct=Math.abs(theoryNum)>1e-6?(Math.abs(diff)/Math.abs(theoryNum)*100).toFixed(1):null;
+theoryNote=`교과 이론 기준값(${theoryNum}) 대비 평균 측정값(${r.mean.toFixed(2)} ${r.unit})은 ${diff>=0?'+':''}${diff.toFixed(2)} 편차${pct?`(상대오차 ${pct}%)`:''}를 보였으며, `;
+}
+
+let draft=`[1. 실험 목적]\n본 실험은 라즈베리파이 피코 2W MBL 장치를 활용하여 '${topic}'을(를) 정량적으로 탐구하고 교과 이론과의 부합 여부를 검증하는 데 목적이 있다.\n\n`;
+draft+=`[2. 가설 검증]\n설정 가설("${hyp}")을 측정 데이터와 대조한 결과, 선형 추세선 기울기 ${r.slope>=0?'+':''}${r.slope.toFixed(4)} ${r.unit}/초(R²=${r.r2.toFixed(2)})의 '${r.trendLabel}'이 관측되어 가설의 핵심 경향성이 정량적으로 뒷받침되었다.\n\n`;
+draft+=`[3. 데이터 요약]\n총 ${an.duration.toFixed(1)}초 동안 ${an.sampleCount}회 측정한 결과 ${r.name}은(는) 최저 ${r.min.toFixed(2)} ${r.unit}, 최고 ${r.max.toFixed(2)} ${r.unit}, 평균 ${r.mean.toFixed(2)} ${r.unit}(중앙값 ${r.median.toFixed(2)}, 표준편차 ${r.std.toFixed(2)})를 기록하였다. 전체 평균 변화율은 ${avgRate>=0?'+':''}${avgRate.toFixed(3)} ${r.unit}/초이며, 약 ${r.maxRateT.toFixed(1)}초 부근에서 최대 순간 변화(${r.maxRateDelta>=0?'+':''}${r.maxRateDelta.toFixed(2)} ${r.unit})가 나타났다.\n\n`;
+draft+=`[4. 오차 분석]\n${theoryNote}${r.principle} 특성에 따라 본 결과는 '${r.domainStatus}' 구간에 해당한다. `;
 if(an.totalOutliers>0){
-draft+=`측정 중 ${an.totalOutliers}건의 이상치가 관찰되었으며, 이는 ${r.outlierCause}에 의한 일시적 오차로 분석된다.\n\n`;
+const oStr=r.outliers.slice(0,3).map(o=>`${o.t.toFixed(1)}초(${o.val.toFixed(2)}${r.unit})`).join(', ');
+draft+=`수집 중 총 ${an.totalOutliers}건의 이상치[${oStr}]가 감지되었으며, 이는 ${r.outlierCause}에 의한 일시적 오차로 추론되므로 중앙값과 추세선을 병행해 해석하였다.\n\n`;
 }else{
-draft+=`전 구간에서 통계적 이상치가 발견되지 않아 데이터 신뢰도(${an.grade}등급)가 매우 높았다.\n\n`;
+draft+=`전 구간에서 통계적 이상치가 발견되지 않아 데이터 신뢰도(${an.grade}등급)가 우수하였다.\n\n`;
 }
-if(an.correlations.length>0){
-const c=an.correlations[0];
-draft+=`또한 ${c.a}와(과) ${c.b} 간 상관계수 r=${c.r.toFixed(2)}(${c.strength} ${c.dir})가 확인되었다.\n\n`;
-}
-draft+=`[결론 및 후속 탐구]\n본 실험을 통해 가설과 변인 간 경향성을 정량적으로 확인하였으며, 향후 반복 측정과 ${r.errorTip}`;
+draft+=`[5. 결론]\n결론적으로 ${r.name}의 정량적 변화 특성과 교과 개념 간 연관성을 확인하였다. 향후 반복 측정 횟수를 늘리고 ${r.errorTip}`;
+
+const bodyEl=document.getElementById('draftBody');
 if(bodyEl)bodyEl.value=draft;
 playSfx('quest');
 evaluateDraftWithAi();
@@ -3296,8 +3431,11 @@ if(btn){btn.disabled=true;btn.textContent='✨ 첨삭 중...';}
 try{
 const ds=getActiveAnalysisDataset();
 const an=ds?analyzeDataset(ds):lastCoachAnalysis;
-const statCtx=an?an.results.map(r=>`${r.name}: 평균${r.mean.toFixed(2)}${r.unit}, 최고${r.max.toFixed(2)}, 최저${r.min.toFixed(2)}, 기울기${r.slope.toFixed(4)}/s, 이상치${r.outliers.length}건`).join(' | '):'측정 통계 없음';
-const prompt=`과학 교사로서 학생의 MBL 탐구 보고서 초안을 실제 센서 측정 통계와 대조해 친절하고 구체적으로 첨삭 피드백해주세요(잘한 점 2가지, 보완할 점 2가지, 다듬은 모범 문장 1개).\n[실제 측정 통계] ${statCtx}\n[학생 초안]\n${body}`;
+const topic=(document.getElementById('coachExpTopic')?.value||'').trim();
+const theoryVal=(document.getElementById('coachTheoryVal')?.value||'').trim();
+const hyp=(document.getElementById('draftHypothesis')?.value||'').trim();
+const payload=an?buildStructuredLlmPayload(an,topic,theoryVal,hyp):{experiment_topic:topic||'미입력',note:'측정 통계 없음'};
+const prompt=`당신은 중고등 과학실험(MBL) AI 실시간 코칭 엔진입니다. 원시 스트림 대신 제공된 아래 핵심 통계 요약 JSON과 학생의 초안을 대조하여 수치 왜곡 없이 정확하게 피드백해주세요.\n반드시 [1. 실험 목적 – 2. 가설 검증 – 3. 데이터 요약 – 4. 오차 분석(교과 이론값 대비 오차 원인 추론 포함) – 5. 결론] 5단 구조 기준으로 부족한 점과 개선된 모범 문장을 한국어로 간결하게 제시하세요.\n[핵심 통계 요약 JSON]\n${JSON.stringify(payload)}\n[학생 탐구 보고서 초안]\n${body}`;
 const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,{
 method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
@@ -3738,7 +3876,8 @@ const isIqr=(iqr>1e-6)&&(v<lowFence||v>highFence);
 const isZ=Math.abs(z)>=2.5;
 const prevDv=i>0?Math.abs(v-vals[i-1]):0;
 const nextDv=i<n-1?Math.abs(vals[i+1]-v):0;
-const isSpike=(n>=6)&&(medDiff>1e-6)&&(prevDv>medDiff*5.0)&&(i===n-1||nextDv>medDiff*4.0)&&(Math.abs(v-median)>std*1.5);
+const localDev=(i>0&&i<n-1)?Math.abs(v-(vals[i-1]+vals[i+1])/2):0;
+const isSpike=(n>=6)&&(medDiff>1e-6)&&(i>0&&i<n-1)&&(localDev>Math.max(medDiff*3.2,std*0.85))&&(prevDv>medDiff*2.8&&nextDv>medDiff*2.5);
 if(isIqr||isZ||isSpike){
 const reason=isSpike?'순간 스파이크 급변':(isIqr&&isZ?'IQR·Z-Score 동시 초과':(isZ?'Z-Score(>2.5σ) 이탈':'IQR 사분위 범위 이탈'));
 outliers.push({idx:i+1,t:xs[i],val:v,z:z,kind:v>=median?'상한 이상치':'하한 이상치',reason});
