@@ -8,7 +8,8 @@
 
 | 버전 | 일시 (KST) | 커밋 SHA | 주요 변경 사항 | 배포 대상 | 상세 문서 |
 | :---: | :--- | :---: | :--- | :--- | :--- |
-| **v3.1.1** | `2026-12-11 13:50` | *(이번 커밋)* | 전체 작업·질의응답 세션 로그(`SessionLog_20261211_1350.md`) 및 마스터 이력 관리(`HISTORY.md`) 구축 | GitHub · Vercel | [SessionLog_20261211_1350.md](SessionLog_20261211_1350.md) |
+| **v3.2.0** | `2026-12-11 14:18` | *(최신)* | **실시간 핵심 통계(최고·최저·변화율·추세선 기울기·$R^2$) 자동 연산 & 차트 추세선 오버레이**, **AI 실시간 코칭 엔진**(`#sec-coach`: 실시간 결과 해석·오차 원인 진단·5대 루브릭 탐구 보고서 초안 피드백 & 추천 문장 원클릭 삽입) 구현 | Pico 2W · GitHub · Vercel | [Implementation_20261211_1418.md](Implementation_20261211_1418.md) |
+| **v3.1.1** | `2026-12-11 13:50` | `e322e59` | 전체 작업·질의응답 세션 로그(`SessionLog_20261211_1350.md`) 및 마스터 이력 관리(`HISTORY.md`) 구축 | GitHub · Vercel | [SessionLog_20261211_1350.md](SessionLog_20261211_1350.md) |
 | **v3.1.0** | `2026-12-11 13:45` | `73bafa0` | `.vercel.app` 자동 데모 감지 추가, Vercel 프로젝트(`howlab-pico2`) 신규 연동 및 프로덕션 배포(`READY`), GitHub Pages `gh-pages` 최신화 | GitHub · GitHub Pages · **Vercel** | [Implementation_20261211_1350.md](Implementation_20261211_1350.md) |
 | **v3.1.0** | `2026-12-11 12:57` | `004a49f` / `5f93f79` | **24종 센서 특성 기반 `🤖 AI 자료분석` 엔진** 개발 (IQR·Z-Score·스파이크 이상치, 선형회귀 $R^2$, 피어슨 상관계수, 실험보고서 초안 복사/마크다운/인쇄/선택적 Gemini 심화 고찰) 및 `COM15` 배포·수질센서(`A0`, `0.748V` ≈ `277 ppm`) 진단 | Pico 2W (`COM15`) · GitHub | [Implementation_20261211_1257.md](Implementation_20261211_1257.md) |
 | **v3.0.0** | `2026-12-11 12:48` | `004a49f` | **수위(`water_level`)·토양수분(`soil_moisture`) 센서 2종 추가(총 24종)**, 2점 건조/침수 보정, **IF-THEN 스마트 자동 제어 규칙 엔진**, 실시간 과학 통계 바·정규화 차트·PNG 저장·수업 프리셋 4종, `_send_error()` UTF-8 길이 버그 수정, 웹 IDE 핵심 파일 삭제 보호 | Pico 2W (`COM14`) · GitHub | [Implementation_20261211_1248.md](Implementation_20261211_1248.md) |

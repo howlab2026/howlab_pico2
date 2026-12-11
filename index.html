@@ -572,7 +572,33 @@ box-shadow:0 3px 0 var(--ink);
 .ai-actions-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ai-gemini-box{margin-top:12px;background:var(--butter-paper);border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;font-size:0.76rem}
 
+/* ── v3.2 AI 실시간 코칭 엔진 & 탐구 보고서 초안 피드백 ── */
+.coach-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.coach-tab{font-size:0.78rem;font-weight:900;padding:7px 13px;border-radius:11px;background:#fffdf7;border:2px solid var(--ink);color:var(--ink);cursor:pointer;box-shadow:0 2.5px 0 var(--ink);transition:all 0.12s}
+.coach-tab.active{background:var(--yellow);transform:translateY(-1px)}
+.coach-tab:active{transform:translateY(2px);box-shadow:none}
+.coach-pane{display:none}
+.coach-pane.active{display:block}
+.coach-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:10px}
+.coach-card{background:#fffdf7;border:2px solid var(--ink);border-radius:12px;padding:11px 13px;box-shadow:3px 3px 0 #d5c5ab;font-size:0.78rem;line-height:1.55}
+.coach-card.warn{background:var(--peach-paper);border-color:#b83842}
+.coach-card.good{background:var(--mint-paper);border-color:#146c48}
+.coach-card-title{font-weight:900;font-size:0.84rem;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.coach-feed{background:#fcf8ee;border:2px solid var(--ink);border-radius:10px;padding:9px 11px;max-height:135px;overflow-y:auto;font-size:0.75rem;line-height:1.55}
+.coach-feed-item{padding:4px 0;border-bottom:1px dashed #d5c5ab}
+.coach-feed-item:last-child{border-bottom:none}
+.draft-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:12px;align-items:start}
+.draft-box{background:#fffdf7;border:2px solid var(--ink);border-radius:12px;padding:12px;box-shadow:3px 3px 0 #d5c5ab}
+.rubric-score-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--butter-paper);border:2px solid var(--ink);border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.rubric-item{background:#fcf8ee;border:1.8px solid var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:0.75rem;line-height:1.5}
+.rubric-top{display:flex;justify-content:space-between;font-weight:900;margin-bottom:4px}
+.rubric-bar{height:8px;background:#e8dec8;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;margin-bottom:5px}
+.rubric-fill{height:100%;background:linear-gradient(90deg,#3b7dd8,#2e9e6f);transition:width 0.3s}
+.coach-suggest-btn{font-size:0.69rem;font-weight:800;padding:3px 8px;border-radius:8px;background:var(--mint-paper);border:1.6px solid var(--ink);color:#146c48;cursor:pointer;margin-top:4px}
+.coach-suggest-btn:hover{background:var(--yellow);color:var(--ink)}
+
 @media(max-width:768px){
+.draft-grid{grid-template-columns:1fr}
 .rule-form{grid-template-columns:1fr 1fr}
 .board-layout{grid-template-columns:1fr;gap:10px}
 .pico-center{display:none}
@@ -642,6 +668,7 @@ box-shadow:0 3px 0 var(--ink);
 <button class="dock-pill" id="dock_sec-board" onclick="toggleSection('sec-board')">🔌 핀맵</button>
 <button class="dock-pill" id="dock_sec-sensors" onclick="toggleSection('sec-sensors')">📊 센서</button>
 <button class="dock-pill" id="dock_sec-chart" onclick="toggleSection('sec-chart')">📈 그래프</button>
+<button class="dock-pill" id="dock_sec-coach" onclick="toggleSection('sec-coach')">🧠 AI코칭</button>
 <button class="dock-pill" id="dock_sec-controls" onclick="toggleSection('sec-controls')">🕹️ 측정</button>
 <button class="dock-pill" id="dock_sec-actuators" onclick="toggleSection('sec-actuators')">🎛️ 장치제어</button>
 <button class="dock-pill" id="dock_sec-rules" onclick="toggleSection('sec-rules')">🤖 자동제어</button>
@@ -753,6 +780,7 @@ box-shadow:0 3px 0 var(--ink);
 </div>
 <div class="paper-sec-body">
 <div class="chart-tools">
+<button class="chart-tool-btn active" id="btnTrendChart" onclick="toggleTrendlineChart()" title="최소제곱 선형 회귀 추세선(y=ax+b)을 그래프 위에 실시간 표시">📈 추세선: ON</button>
 <button class="chart-tool-btn" id="btnNormChart" onclick="toggleNormalizeChart()" title="단위가 다른 여러 센서를 0~100% 스케일로 겹쳐 비교">📐 정규화 비교: OFF</button>
 <select class="port-select" id="chartMaxPts" onchange="setChartMaxPts(this.value)" title="그래프 표시 샘플 수">
 <option value="40" selected>최근 40점</option>
@@ -766,8 +794,99 @@ box-shadow:0 3px 0 var(--ink);
 <div class="chart-wrapper">
 <canvas id="chart"></canvas>
 </div>
-<!-- 실시간 과학 통계 요약 바 (최소 / 평균 / 최대 / 변화량) -->
+<!-- 실시간 과학 통계 요약 바 (최고 / 최저 / 평균 / 변화율 / 추세선 기울기 / R²) -->
 <div class="stats-strip" id="liveStatsBar"></div>
+</div>
+</section>
+
+<!-- 3.5. v3.2 AI 실시간 코칭 엔진 (결과 해석 · 오차 진단 · 탐구 보고서 초안 피드백) -->
+<section class="paper-section" id="sec-coach" data-tone="lav">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-coach')">
+<span class="stage-tag">AI COACH</span>
+<span class="sec-name">🧠 AI 실시간 코칭 엔진 &amp; 탐구 보고서 피드백</span>
+<span class="badge" id="coachLiveBadge">대기 중</span>
+</div>
+<div class="sec-actions">
+<button class="btn btn-ai btn-sm" onclick="runLiveCoaching(true)">⚡ 지금 코칭 갱신</button>
+<button class="btn-focus-sec" id="focus_sec-coach" onclick="focusOnlySection('sec-coach')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-coach" onclick="toggleSection('sec-coach')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
+<div class="coach-tabs">
+<button class="coach-tab active" id="ctab_interpret" onclick="switchCoachTab('interpret')">📊 실시간 실험 결과 해석</button>
+<button class="coach-tab" id="ctab_errors" onclick="switchCoachTab('errors')">⚠️ 오차 원인 &amp; 이상치 진단 <span class="hw-pill sim" id="coachErrCount">0</span></button>
+<button class="coach-tab" id="ctab_draft" onclick="switchCoachTab('draft')">📝 탐구 보고서 초안 피드백</button>
+</div>
+
+<!-- 탭 1: 실시간 실험 결과 해석 -->
+<div class="coach-pane active" id="cpane_interpret">
+<div class="coach-cards" id="coachInterpretBox">
+<div class="coach-card">
+<div class="coach-card-title">🧠 AI 실시간 코칭 대기 중</div>
+<div><b>[▶ 실험 수집 시작]</b>을 누르면 센서별 최고·최저·변화율·추세선 기울기(R²)를 자동 연산하여 실시간 과학 해석과 코칭을 제공합니다.</div>
+</div>
+</div>
+<div style="font-size:0.75rem;font-weight:900;margin-bottom:4px">💬 실시간 AI 코칭 타임라인</div>
+<div class="coach-feed" id="coachLiveFeed">
+<div class="coach-feed-item" style="color:var(--ink2)">실험을 시작하면 추세 전환, 임계 구간 도달, 안정화 완료 등 주요 과학 이벤트가 실시간으로 기록됩니다.</div>
+</div>
+</div>
+
+<!-- 탭 2: 실시간 오차 원인 & 이상치 진단 -->
+<div class="coach-pane" id="cpane_errors">
+<div class="coach-cards" id="coachErrorBox">
+<div class="coach-card good">
+<div class="coach-card-title">✅ 오차 진단 준비 완료</div>
+<div>수집이 시작되면 순간 스파이크, 높은 노이즈(CV%), 신호 고착(Flatline), 보정 필요 여부 등 오차 원인을 실시간으로 진단해 드립니다.</div>
+</div>
+</div>
+</div>
+
+<!-- 탭 3: 탐구 보고서 초안 작성 & AI 루브릭 피드백 -->
+<div class="coach-pane" id="cpane_draft">
+<div class="draft-grid">
+<div class="draft-box">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+<strong style="font-size:0.84rem">✍️ 내 탐구 보고서 초안 작성</strong>
+<button class="btn btn-secondary btn-sm" onclick="autoFillDraftFromStats()">✨ 측정값으로 초안 자동 채우기</button>
+</div>
+<div class="form-group" style="margin-bottom:8px">
+<label>탐구 주제 / 가설 (선택)</label>
+<input type="text" class="form-control" id="draftHypothesis" placeholder="예: 토양 수분이 30% 미만으로 떨어지면 자동 펌프가 작동해 수분이 회복될 것이다." style="padding:6px 9px;font-size:0.78rem">
+</div>
+<div class="form-group" style="margin-bottom:8px">
+<label>실험 결과 해석 및 고찰 초안</label>
+<textarea class="ai-report-textarea" id="draftBody" style="min-height:175px" placeholder="측정된 평균/최고/최저값, 그래프 추세(기울기), 발생한 오차나 이상치 원인, 결론 및 개선 아이디어를 자유롭게 작성한 뒤 [🎯 AI 초안 피드백 받기]를 눌러보세요!"></textarea>
+</div>
+<div style="display:flex;gap:7px;flex-wrap:wrap">
+<button class="btn btn-ai btn-sm" onclick="evaluateDraftWithAi()">🎯 AI 초안 피드백 받기</button>
+<button class="btn btn-start btn-sm" onclick="copyDraftText()">📋 초안 복사</button>
+<button class="btn btn-secondary btn-sm" id="btnGeminiDraft" onclick="runGeminiDraftCoaching()">✨ 온라인 Gemini 첨삭</button>
+</div>
+</div>
+<div class="draft-box">
+<div class="rubric-score-head">
+<div>
+<div style="font-size:0.72rem;font-weight:800;color:var(--ink2)">AI 탐구 보고서 루브릭 평가</div>
+<div style="font-size:1.05rem;font-weight:900" id="draftTotalScore">평가 대기 중 (-- / 100점)</div>
+</div>
+<span class="grade-pill grade-B" id="draftGradePill">준비</span>
+</div>
+<div id="draftFeedbackList">
+<div style="font-size:0.76rem;color:var(--ink2);line-height:1.55">
+왼쪽에 탐구 보고서 초안을 작성하고 <b>[🎯 AI 초안 피드백 받기]</b>를 누르면, 방금 측정된 실제 센서 통계와 대조하여:<br>
+• 정량적 수치 근거 일치 여부<br>
+• 추세·변화율 해석 적절성<br>
+• 오차·이상치 원인 성찰 여부<br>
+• 과학 원리·결론 보강 문장 추천<br>
+을 즉시 코칭해 드립니다!
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </section>
 
@@ -1289,7 +1408,7 @@ let lastAiDataset=null;
 class SciChart{
 constructor(canvas){
 this.canvas=canvas;this.ctx=canvas.getContext('2d');
-this.datasets={};this.maxPts=40;this.normalized=false;this.hoverIdx=-1;
+this.datasets={};this.maxPts=40;this.normalized=false;this.showTrendline=true;this.hoverIdx=-1;
 this.resize();
 window.addEventListener('resize',()=>this.resize());
 this.canvas.addEventListener('mousemove',(e)=>{
@@ -1343,6 +1462,27 @@ ctx.strokeStyle='rgba(155,136,108,0.25)';ctx.lineWidth=1;
 for(let i=0;i<=4;i++){
 const y=p.t+ph*i/4;
 ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
+// v3.2 최소제곱 선형 회귀 추세선(y = ax + b) 오버레이
+if(this.showTrendline&&ds.data.length>=3){
+const m=ds.data.length;
+let sx=0,sy=0,sxx=0,sxy=0;
+for(let i=0;i<m;i++){sx+=i;sy+=ds.data[i];sxx+=i*i;sxy+=i*ds.data[i];}
+const den=m*sxx-sx*sx;
+if(Math.abs(den)>1e-9){
+const sl=(m*sxy-sx*sy)/den;
+const ic=(sy-sl*sx)/m;
+const y0v=ic, y1v=sl*(m-1)+ic;
+const x0=p.l, x1=p.l+pw*(m-1)/(this.maxPts-1);
+const r0=this.normalized?((y0v-dMin)/(dMax-dMin)):((y0v-mn)/(mx-mn));
+const r1=this.normalized?((y1v-dMin)/(dMax-dMin)):((y1v-mn)/(mx-mn));
+const py0=Math.max(p.t,Math.min(p.t+ph,p.t+ph-r0*ph));
+const py1=Math.max(p.t,Math.min(p.t+ph,p.t+ph-r1*ph));
+ctx.save();
+ctx.strokeStyle=ds.color;ctx.globalAlpha=0.55;ctx.lineWidth=1.8;ctx.setLineDash([6,4]);
+ctx.beginPath();ctx.moveTo(x0,py0);ctx.lineTo(x1,py1);ctx.stroke();
+ctx.restore();
+}
+}
 }
 
 let mn=Infinity,mx=-Infinity,hasData=false;
@@ -1379,6 +1519,27 @@ const y=p.t+ph-ratio*ph;
 i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
 }
 ctx.stroke();
+// v3.2 최소제곱 선형 회귀 추세선(y = ax + b) 오버레이
+if(this.showTrendline&&ds.data.length>=3){
+const m=ds.data.length;
+let sx=0,sy=0,sxx=0,sxy=0;
+for(let i=0;i<m;i++){sx+=i;sy+=ds.data[i];sxx+=i*i;sxy+=i*ds.data[i];}
+const den=m*sxx-sx*sx;
+if(Math.abs(den)>1e-9){
+const sl=(m*sxy-sx*sy)/den;
+const ic=(sy-sl*sx)/m;
+const y0v=ic, y1v=sl*(m-1)+ic;
+const x0=p.l, x1=p.l+pw*(m-1)/(this.maxPts-1);
+const r0=this.normalized?((y0v-dMin)/(dMax-dMin)):((y0v-mn)/(mx-mn));
+const r1=this.normalized?((y1v-dMin)/(dMax-dMin)):((y1v-mn)/(mx-mn));
+const py0=Math.max(p.t,Math.min(p.t+ph,p.t+ph-r0*ph));
+const py1=Math.max(p.t,Math.min(p.t+ph,p.t+ph-r1*ph));
+ctx.save();
+ctx.strokeStyle=ds.color;ctx.globalAlpha=0.55;ctx.lineWidth=1.8;ctx.setLineDash([6,4]);
+ctx.beginPath();ctx.moveTo(x0,py0);ctx.lineTo(x1,py1);ctx.stroke();
+ctx.restore();
+}
+}
 }
 
 // 호버 크로스헤어 & 툴팁
@@ -1892,6 +2053,9 @@ if(!chart.datasets[s.id])chart.addDS(s.id,s.name,s.unit);
 });
 chart.draw();
 updateLiveStatsBar();
+if(dataCount>=2&&(dataCount%2===0||dataCount===3)){
+runLiveCoaching(false);
+}
 }
 
 // ── 모달: 센서 추가 & 즉시 테스트 읽기 ──
@@ -2057,7 +2221,8 @@ const res=await api('/api/stop','POST');
 collecting=false;
 updateUIState(false);
 stopPolling();
-toast('데이터 수집이 중지되었습니다','idle');
+runLiveCoaching(true);
+toast('데이터 수집이 중지되었습니다. AI 코칭 결과를 확인해보세요!','idle');
 completeQuest('csv',20);
 loadFiles();
 loadFsTree(currentFsDir);
@@ -2125,6 +2290,9 @@ sessionLog.times.push(elapsedSec);
 if(sessionLog.times.length>2000)sessionLog.times.shift();
 chart.draw();
 updateLiveStatsBar();
+if(dataCount>=2&&(dataCount%2===0||dataCount===3)){
+runLiveCoaching(false);
+}
 }
 if(res.rule_events&&Array.isArray(res.rule_events)){
 renderRuleEvents(res.rule_events);
@@ -2574,7 +2742,7 @@ setTimeout(()=>{el.className='toast'},3000);
 }
 
 // ── 큰 항목 보이기/숨기기 & 집중 모드 엔진 ──
-const SECTION_IDS=['sec-board','sec-sensors','sec-chart','sec-controls','sec-actuators','sec-rules','sec-files','sec-ide'];
+const SECTION_IDS=['sec-board','sec-sensors','sec-chart','sec-coach','sec-controls','sec-actuators','sec-rules','sec-files','sec-ide'];
 let currentFocusedSec=null;
 
 function syncSectionUI(secId){
@@ -2758,7 +2926,17 @@ else{beep(600,0,0.05,0.04);}
 }catch(e){}
 }
 
-// ── v3.0 차트 정규화 / 샘플 수 / PNG 내보내기 / 실시간 통계 요약 바 ──
+// ── v3.0/v3.2 차트 추세선 / 정규화 / 샘플 수 / PNG 내보내기 / 핵심 통계 요약 바 ──
+function toggleTrendlineChart(){
+chart.showTrendline=!chart.showTrendline;
+const btn=document.getElementById('btnTrendChart');
+if(btn){
+btn.classList.toggle('active',chart.showTrendline);
+btn.textContent='📈 추세선: '+(chart.showTrendline?'ON':'OFF');
+}
+chart.draw();
+playSfx('click');
+}
 function toggleNormalizeChart(){
 chart.normalized=!chart.normalized;
 const btn=document.getElementById('btnNormChart');
@@ -2784,30 +2962,366 @@ const bar=document.getElementById('liveStatsBar');
 if(!bar)return;
 const keys=Object.keys(chart.datasets);
 if(keys.length===0){
-bar.innerHTML='<div style="font-size:0.74rem;color:var(--ink2);padding:4px">센서를 선택하고 측정을 시작하면 실시간 최소/평균/최대/변화율 통계가 표시됩니다.</div>';
+bar.innerHTML='<div style="font-size:0.74rem;color:var(--ink2);padding:4px">센서를 선택하고 측정을 시작하면 최고·최저·평균·변화율·추세선 기울기(R²)가 실시간 자동 연산됩니다.</div>';
 return;
 }
+const dtSec=Math.max(0.1,parseFloat(document.getElementById('intervalInput')?.value)||sessionLog.interval||1.0);
 bar.innerHTML=keys.map(id=>{
 const ds=chart.datasets[id];
-const arr=ds.data;
+const arr=(sessionLog.series[id]&&sessionLog.series[id].length>=ds.data.length)?sessionLog.series[id]:ds.data;
 if(!arr||arr.length===0){
-return `<div class="stat-card"><div class="stat-card-head"><span><span class="stat-dot" style="background:${ds.color}"></span>${ds.label}</span><span>대기</span></div><div class="stat-nums">수집 시작 시 통계 표시</div></div>`;
+return `<div class="stat-card"><div class="stat-card-head"><span><span class="stat-dot" style="background:${ds.color}"></span>${ds.label}</span><span>대기</span></div><div class="stat-nums">수집 시작 시 핵심 통계 자동 연산</div></div>`;
 }
 const mn=Math.min(...arr),mx=Math.max(...arr);
 const avg=arr.reduce((a,b)=>a+b,0)/arr.length;
 const last=arr[arr.length-1];
-const delta=arr.length>=2?(last-arr[arr.length-2]):0;
-const dStr=(delta>=0?'+':'')+delta.toFixed(2);
-return `<div class="stat-card"><div class="stat-card-head"><span><span class="stat-dot" style="background:${ds.color}"></span>${ds.label}</span><span>${last.toFixed(2)} ${ds.unit||''}</span></div><div class="stat-nums"><span>최소 <b>${mn.toFixed(1)}</b></span><span>평균 <b>${avg.toFixed(1)}</b></span><span>최대 <b>${mx.toFixed(1)}</b></span><span>Δ <b>${dStr}</b></span></div></div>`;
+const ratePerSec=arr.length>=2?((last-arr[arr.length-2])/dtSec):0;
+const xs=arr.map((_,i)=>i*dtSec);
+const reg=typeof calcLinReg==='function'?calcLinReg(xs,arr):{slope:0,r2:0};
+const rStr=(ratePerSec>=0?'+':'')+ratePerSec.toFixed(2);
+const slStr=(reg.slope>=0?'+':'')+reg.slope.toFixed(3);
+return `<div class="stat-card"><div class="stat-card-head"><span><span class="stat-dot" style="background:${ds.color}"></span>${ds.label}</span><span>${last.toFixed(2)} ${ds.unit||''}</span></div><div class="stat-nums"><span>최고 <b>${mx.toFixed(2)}</b></span><span>최저 <b>${mn.toFixed(2)}</b></span><span>평균 <b>${avg.toFixed(2)}</b></span><span>변화율 <b>${rStr}/s</b></span><span>추세기울기 <b>${slStr}/s</b> (R²=${reg.r2.toFixed(2)})</span></div></div>`;
 }).join('');
+}
+
+// ── v3.2 AI 실시간 코칭 엔진 & 5대 루브릭 탐구 보고서 초안 피드백 ──
+let coachFeedItems=[];
+let lastCoachFingerprint='';
+let lastCoachAnalysis=null;
+
+function switchCoachTab(tab){
+['interpret','errors','draft'].forEach(k=>{
+const t=document.getElementById('ctab_'+k);
+const p=document.getElementById('cpane_'+k);
+if(t)t.classList.toggle('active',k===tab);
+if(p)p.classList.toggle('active',k===tab);
+});
+playSfx('click');
+}
+
+function pushCoachFeed(msg){
+const now=new Date().toLocaleTimeString('ko-KR',{hour12:false});
+coachFeedItems.unshift({time:now,msg});
+if(coachFeedItems.length>12)coachFeedItems.pop();
+const el=document.getElementById('coachLiveFeed');
+if(el){
+el.innerHTML=coachFeedItems.map(it=>`<div class="coach-feed-item"><b>[${it.time}]</b> ${it.msg}</div>`).join('');
+}
+}
+
+function getActiveAnalysisDataset(){
+if(sessionLog.times.length>=3&&Object.keys(sessionLog.series).some(k=>sessionLog.series[k].length>=3)){
+return sessionLog;
+}
+const chartSeries={};let maxLen=0;
+for(let id in chart.datasets){
+if(chart.datasets[id].data.length>=3){
+chartSeries[id]=[...chart.datasets[id].data];
+maxLen=Math.max(maxLen,chartSeries[id].length);
+}
+}
+if(maxLen>=3){
+const dt=parseFloat(document.getElementById('intervalInput')?.value)||1.0;
+return {source:'실시간 차트 데이터',interval:dt,times:Array.from({length:maxLen},(_,i)=>i*dt),series:chartSeries};
+}
+return null;
+}
+
+function runLiveCoaching(forceToast=false){
+const ds=getActiveAnalysisDataset();
+const badge=document.getElementById('coachLiveBadge');
+if(!ds){
+if(forceToast)toast('⚠️ 코칭할 데이터가 3개 이상 필요합니다. [▶ 실험 수집 시작]을 먼저 눌러주세요.','error');
+return;
+}
+const an=analyzeDataset(ds);
+if(!an||an.results.length===0)return;
+lastCoachAnalysis=an;
+if(badge){
+badge.textContent=collecting?`🟢 실시간 코칭 활성 (${an.sampleCount}샘플)`:`✅ 분석 완료 (${an.grade}등급)`;
+}
+
+// 1) 실시간 실험 결과 해석 카드 렌더링
+const interpBox=document.getElementById('coachInterpretBox');
+if(interpBox){
+interpBox.innerHTML=an.results.map(r=>{
+const dirEmoji=r.slope>0.02?'📈':(r.slope<-0.02?'📉':'➖');
+const slopeMin=(r.slope*60).toFixed(2);
+return `<div class="coach-card">
+<div class="coach-card-title"><span>${dirEmoji} ${r.name}</span><span class="kit-tag">${r.trendLabel}</span></div>
+<div>• <b>핵심 통계:</b> 최고 <b>${r.max.toFixed(2)}</b> / 최저 <b>${r.min.toFixed(2)}</b> / 평균 <b>${r.mean.toFixed(2)} ${r.unit}</b> (σ=${r.std.toFixed(2)})</div>
+<div>• <b>추세선 기울기:</b> <b>${r.slope>=0?'+':''}${r.slope.toFixed(4)} ${r.unit}/초</b> (분당 ${r.slope>=0?'+':''}${slopeMin}, R²=${r.r2.toFixed(2)})</div>
+<div>• <b>AI 과학 해석:</b> 현재 측정값은 <b>${r.domainStatus}</b>에 해당하며, 최대 변화는 <b>${r.maxRateT.toFixed(1)}초</b> 부근(${r.maxRateDelta>=0?'+':''}${r.maxRateDelta.toFixed(2)} ${r.unit})에서 발생했습니다.</div>
+</div>`;
+}).join('');
+if(an.correlations.length>0){
+const topC=[...an.correlations].sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))[0];
+interpBox.innerHTML+=`<div class="coach-card good">
+<div class="coach-card-title"><span>🔗 다중 변인 연동 코칭</span><span class="hw-pill live">r = ${topC.r>=0?'+':''}${topC.r.toFixed(2)}</span></div>
+<div><b>${topC.a} ↔ ${topC.b}</b> 사이에 <b>${topC.strength} ${topC.dir}</b>가 관측되고 있습니다. ${topC.hint}</div>
+</div>`;
+}
+}
+
+// 2) 실시간 오차 원인 & 이상치 진단
+const warnings=[];
+const curInt=parseFloat(document.getElementById('intervalInput')?.value)||1.0;
+an.results.forEach(r=>{
+if(r.outliers.length>0){
+const lastO=r.outliers[r.outliers.length-1];
+warnings.push({
+level:'warn',
+title:`⚠️ [${r.name}] 이상치 ${r.outliers.length}건 감지`,
+cause:`최근 이상치 ${lastO.t.toFixed(1)}초(${lastO.val.toFixed(2)}${r.unit}, ${lastO.reason}). 추정 원인: ${r.outlierCause}`,
+fix:r.errorTip
+});
+}
+if(r.cv>20&&r.range>2&&!['button_sw','hall','photo_interrupter'].includes(r.sid)){
+warnings.push({
+level:'warn',
+title:`📡 [${r.name}] 신호 변동성 과다 (CV ${r.cv.toFixed(1)}%)`,
+cause:'센서 케이블 접촉 흔들림, 주변 전원 노이즈 또는 피측정 환경의 급격한 교란 가능성',
+fix:'배선 결속을 확인하고 시료/센서를 고정한 뒤 측정 간격을 0.5~1.0초로 안정화하세요.'
+});
+}
+if(r.n>=6&&r.range<1e-6&&!['button_sw','hall','photo_interrupter'].includes(r.sid)){
+warnings.push({
+level:'warn',
+title:`🧊 [${r.name}] 변화 없는 고정값(Flatline) 경고`,
+cause:'센서 전원 미공급, 포트 불일치 또는 시료 미접촉 상태일 수 있습니다.',
+fix:`[${r.port}] 포트 배선과 센서 선택 상태를 점검하고 실물 접촉을 확인하세요.`
+});
+}
+if((r.sid==='dht_temp'||r.sid==='dht_hum')&&curInt<2.0){
+warnings.push({
+level:'warn',
+title:`⏱️ [${r.name}] 샘플링 간격 주의 (${curInt}s)`,
+cause:'DHT11 센서는 물리적으로 최소 2초 주기로 갱신되어 2초 미만 측정 시 계단식 중복값이 기록됩니다.',
+fix:'STAGE 4 측정 간격을 2.0초 이상으로 조정하면 깨끗한 곡선을 얻을 수 있습니다.'
+});
+}
+});
+
+const errCountEl=document.getElementById('coachErrCount');
+if(errCountEl){
+errCountEl.textContent=warnings.length;
+errCountEl.className='hw-pill '+(warnings.length>0?'sim':'live');
+}
+const errBox=document.getElementById('coachErrorBox');
+if(errBox){
+if(warnings.length===0){
+errBox.innerHTML=`<div class="coach-card good"><div class="coach-card-title">✅ 오차·이상치 없음 (신뢰도 ${an.grade}등급)</div><div>현재 ${an.results.length}개 센서 모두 안정적인 신호 품질을 유지하고 있습니다. 보고서에 데이터 신뢰도가 우수함을 근거로 제시할 수 있습니다.</div></div>`;
+}else{
+errBox.innerHTML=warnings.map(w=>`<div class="coach-card warn"><div class="coach-card-title">${w.title}</div><div><b>• 원인 진단:</b> ${w.cause}</div><div><b>• 즉시 조치/보고서 팁:</b> ${w.fix}</div></div>`).join('');
+}
+}
+
+// 타임라인 중복 방지 코칭 피드 기록
+const primary=an.results[0];
+const fp=`${primary.sid}|${primary.trendLabel}|${warnings.length}`;
+if(fp!==lastCoachFingerprint){
+lastCoachFingerprint=fp;
+pushCoachFeed(`<b>${primary.name}</b>: ${primary.trendLabel} (기울기 ${primary.slope>=0?'+':''}${primary.slope.toFixed(3)}/s, 평균 ${primary.mean.toFixed(2)}${primary.unit})${warnings.length>0?` · ⚠️ 오차 점검 항목 ${warnings.length}건`:' · ✅ 신호 양호'}`);
+}
+if(forceToast){
+playSfx('quest');
+toast(`🧠 AI 실시간 코칭이 최신 데이터(${an.sampleCount}샘플)로 갱신되었습니다`,'success');
+}
+}
+
+function autoFillDraftFromStats(){
+const ds=getActiveAnalysisDataset();
+if(!ds){toast('⚠️ 먼저 [▶ 실험 수집 시작]으로 데이터를 3개 이상 수집해주세요','error');return;}
+const an=analyzeDataset(ds);
+lastCoachAnalysis=an;
+const r=an.results[0];
+const hypEl=document.getElementById('draftHypothesis');
+const bodyEl=document.getElementById('draftBody');
+if(hypEl&&!hypEl.value.trim()){
+hypEl.value=`${r.name}의 변화를 실시간으로 측정하면 실험 조건에 따라 일정한 추세를 보일 것이다.`;
+}
+let draft=`[실험 결과 요약]\n약 ${an.duration.toFixed(1)}초 동안 총 ${an.sampleCount}회 측정한 결과, ${r.name}은(는) 최저 ${r.min.toFixed(2)} ${r.unit}에서 최고 ${r.max.toFixed(2)} ${r.unit} 범위로 분포하였으며 평균 ${r.mean.toFixed(2)} ${r.unit}(표준편차 ${r.std.toFixed(2)})를 기록하였다. `;
+draft+=`선형 추세선 기울기는 ${r.slope>=0?'+':''}${r.slope.toFixed(4)} ${r.unit}/초(R²=${r.r2.toFixed(2)})로 '${r.trendLabel}' 특성을 나타냈다.\n\n`;
+draft+=`[과학적 해석 및 오차 원인]\n${r.principle} 특성에 따라 본 결과는 '${r.domainStatus}'에 해당한다. `;
+if(an.totalOutliers>0){
+draft+=`측정 중 ${an.totalOutliers}건의 이상치가 관찰되었으며, 이는 ${r.outlierCause}에 의한 일시적 오차로 분석된다.\n\n`;
+}else{
+draft+=`전 구간에서 통계적 이상치가 발견되지 않아 데이터 신뢰도(${an.grade}등급)가 매우 높았다.\n\n`;
+}
+if(an.correlations.length>0){
+const c=an.correlations[0];
+draft+=`또한 ${c.a}와(과) ${c.b} 간 상관계수 r=${c.r.toFixed(2)}(${c.strength} ${c.dir})가 확인되었다.\n\n`;
+}
+draft+=`[결론 및 후속 탐구]\n본 실험을 통해 가설과 변인 간 경향성을 정량적으로 확인하였으며, 향후 반복 측정과 ${r.errorTip}`;
+if(bodyEl)bodyEl.value=draft;
+playSfx('quest');
+evaluateDraftWithAi();
+}
+
+function evaluateDraftContent(draftText, hypothesisText, an){
+const full=((hypothesisText||'')+'\n'+(draftText||'')).trim();
+const items=[];
+const r=an&&an.results&&an.results[0]?an.results[0]:null;
+
+// 1. 정량적 수치 근거 (25점)
+const hasNumbers=/\d+(\.\d+)?/.test(full);
+const hasStatsWord=/평균|최고|최대|최저|최소|표준편차|중앙값|범위/.test(full);
+const hasUnit=r&&r.unit?full.includes(r.unit):/(°C|%|pH|ppm|lux|hPa|mm|cm|BPM|회)/.test(full);
+let s1=0;
+if(hasNumbers)s1+=10;
+if(hasStatsWord)s1+=9;
+if(hasUnit)s1+=6;
+const sug1=r?`측정 결과 ${r.name}은(는) 최저 ${r.min.toFixed(2)} ${r.unit}, 최고 ${r.max.toFixed(2)} ${r.unit}, 평균 ${r.mean.toFixed(2)} ${r.unit}(σ=${r.std.toFixed(2)})를 기록하였다.`:'측정된 평균, 최고값, 최저값과 단위를 함께 명시하였다.';
+items.push({
+key:'quant',title:'① 정량적 데이터 근거',score:s1,max:25,
+comment:s1>=22?'우수! 측정 수치·통계량·단위가 균형 있게 인용되었습니다.':'실제 측정된 평균·최고·최저값과 단위('+(r?r.unit:'단위')+')를 구체적으로 숫자로 인용하면 설득력이 크게 높아집니다.',
+suggestion:s1<25?sug1:''
+});
+
+// 2. 추세·변화율·기울기 해석 (20점)
+const hasTrend=/추세|기울기|변화율|상승|하강|증가|감소|일정|평형|진동|주기|R²|R2|선형/.test(full);
+const hasTime=/초|분|시간|구간|시점|초반|후반/.test(full);
+let s2=(hasTrend?13:0)+(hasTime?7:0);
+const sug2=r?`시간에 따른 선형 추세선 기울기는 ${r.slope>=0?'+':''}${r.slope.toFixed(4)} ${r.unit}/초(R²=${r.r2.toFixed(2)})로 '${r.trendLabel}'을 보였으며, 약 ${r.maxRateT.toFixed(1)}초 부근에서 가장 큰 변화가 발생하였다.`:'시간에 따른 추세선 기울기와 최대 변화 구간을 분석하였다.';
+items.push({
+key:'trend',title:'② 추세선 기울기 & 변화율 해석',score:s2,max:20,
+comment:s2>=18?'우수! 시간 흐름에 따른 추세와 변화율 해석이 잘 드러납니다.':'단순 평균만 쓰지 말고 시간 축에 따른 추세선 기울기(변화율)와 급변 시점을 서술해보세요.',
+suggestion:s2<20?sug2:''
+});
+
+// 3. 오차 원인 & 이상치 성찰 (20점)
+const hasErrWord=/오차|이상치|노이즈|보정|접촉|간섭|드리프트|신뢰도|편차|안정/.test(full);
+const hasOutlierData=an&&an.totalOutliers>0;
+let s3=hasErrWord?16:0;
+if(hasErrWord&&(!hasOutlierData||/이상치|스파이크|급변|제거|중앙값/.test(full)))s3=20;
+const sug3=r?(hasOutlierData?`수집 중 감지된 ${an.totalOutliers}건의 이상치는 ${r.outlierCause}에 의한 일시적 오차로 판단되며, 중앙값(${r.median.toFixed(2)} ${r.unit})을 병행해 해석하였다.`:`전 구간에서 통계적 이상치가 없어 신뢰도(${an.grade}등급)가 우수했으나, 향후 ${r.outlierCause} 가능성을 통제하면 정밀도를 더 높일 수 있다.`):'측정 오차 원인과 이상치 처리 기준을 검토하였다.';
+items.push({
+key:'error',title:'③ 오차 원인 & 이상치 진단',score:s3,max:20,
+comment:s3>=18?'우수! 실험 오차와 데이터 신뢰도에 대한 성찰이 포함되어 있습니다.':(hasOutlierData?`실제 데이터에 이상치 ${an.totalOutliers}건이 감지되었습니다! 이상치 발생 원인과 해석 방법을 꼭 언급하세요.`:'오차가 적었더라도 센서 특성상 발생할 수 있는 오차 요인(보정·접촉·환경)을 고찰에 포함해보세요.'),
+suggestion:s3<20?sug3:''
+});
+
+// 4. 과학적 원리 & 변인 연결 (20점)
+const hasSci=/원리|때문|따라서|상관|비례|반비례|영향|원인|전도도|유전율|압력|온도|광량|이온|산성|염기|가설|변인/.test(full);
+const lenBonus=full.length>=120?6:0;
+let s4=(hasSci?14:0)+lenBonus;
+const sug4=r?`${r.name}의 측정 원리(${r.principle})에 비추어 볼 때 본 데이터는 '${r.domainStatus}'에 해당한다.`+(an&&an.correlations.length>0?` 특히 ${an.correlations[0].a}와(과) ${an.correlations[0].b}의 상관계수(r=${an.correlations[0].r.toFixed(2)})가 변인 간 관계를 뒷받침한다.`:''):'센서 측정 원리와 물리·화학적 현상을 연결해 해석하였다.';
+items.push({
+key:'science',title:'④ 과학적 원리 & 변인 연결',score:s4,max:20,
+comment:s4>=18?'우수! 측정 결과를 과학적 원리 및 인과관계와 잘 연결했습니다.':'단순 수치 나열을 넘어 "왜 이런 결과가 나왔는지" 센서의 과학 원리와 변인 간 인과관계를 설명해보세요.',
+suggestion:s4<20?sug4:''
+});
+
+// 5. 결론 & 후속 탐구 제언 (15점)
+const hasConc=/결론|확인|입증|향후|개선|반복|후속|제언|다음|응용|적용/.test(full);
+let s5=hasConc?15:4;
+const sug5=r?`결론적으로 실험 목표를 정량적으로 검증하였으며, 후속 탐구에서는 반복 측정을 늘리고 ${r.errorTip}`:'결론적으로 가설을 검증하였으며, 후속 실험에서는 변인 통제를 강화해 재현성을 확인하고자 한다.';
+items.push({
+key:'conc',title:'⑤ 결론 & 후속 탐구 제언',score:s5,max:15,
+comment:s5>=13?'우수! 명확한 결론과 향후 개선 방향이 제시되었습니다.':'가설의 타당성 결론과 다음 실험에서 개선·확장하고 싶은 탐구 아이디어를 1~2문장 덧붙여보세요.',
+suggestion:s5<15?sug5:''
+});
+
+const total=items.reduce((a,b)=>a+b.score,0);
+const grade=total>=85?'A':(total>=65?'B':'C');
+return {total,grade,items};
+}
+
+let _lastCoachSuggestions={};
+function evaluateDraftWithAi(){
+const bodyText=(document.getElementById('draftBody')?.value||'').trim();
+const hypText=(document.getElementById('draftHypothesis')?.value||'').trim();
+if(bodyText.length<10){
+toast('⚠️ 먼저 탐구 보고서 초안을 10자 이상 입력하거나 [✨ 측정값으로 초안 자동 채우기]를 눌러주세요','error');
+return;
+}
+const ds=getActiveAnalysisDataset();
+const an=ds?analyzeDataset(ds):lastCoachAnalysis;
+const res=evaluateDraftContent(bodyText,hypText,an);
+document.getElementById('draftTotalScore').textContent=`${res.total} / 100점`;
+const pill=document.getElementById('draftGradePill');
+if(pill){
+pill.className=`grade-pill grade-${res.grade}`;
+pill.textContent=`${res.grade}등급`;
+}
+_lastCoachSuggestions={};
+document.getElementById('draftFeedbackList').innerHTML=res.items.map(it=>{
+const pct=Math.round((it.score/it.max)*100);
+let sugBtn='';
+if(it.suggestion){
+_lastCoachSuggestions[it.key]=it.suggestion;
+sugBtn=`<div><button class="coach-suggest-btn" onclick="insertCoachSuggestion('${it.key}')">➕ 추천 보강 문장 초안에 추가</button></div>`;
+}
+return `<div class="rubric-item">
+<div class="rubric-top"><span>${it.title}</span><span>${it.score} / ${it.max}점</span></div>
+<div class="rubric-bar"><div class="rubric-fill" style="width:${pct}%"></div></div>
+<div>${it.comment}</div>
+${sugBtn}
+</div>`;
+}).join('');
+playSfx(res.total>=80?'levelup':'quest');
+toast(`🎯 AI 탐구 보고서 초안 평가 완료: ${res.total}점 (${res.grade}등급)`,'success');
+}
+
+function insertCoachSuggestion(key){
+const txt=_lastCoachSuggestions[key];
+const ta=document.getElementById('draftBody');
+if(!txt||!ta)return;
+ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+txt;
+playSfx('click');
+evaluateDraftWithAi();
+}
+
+async function copyDraftText(){
+const hyp=(document.getElementById('draftHypothesis')?.value||'').trim();
+const body=(document.getElementById('draftBody')?.value||'').trim();
+const full=(hyp?`[탐구 가설]\n${hyp}\n\n`:'')+body;
+if(!full){toast('복사할 초안 내용이 없습니다','error');return;}
+try{
+if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(full);
+else{const ta=document.getElementById('draftBody');ta.select();document.execCommand('copy');}
+playSfx('quest');
+toast('📋 탐구 보고서 초안이 클립보드에 복사되었습니다!','success');
+}catch(e){toast('Ctrl+C로 복사해주세요','idle');}
+}
+
+async function runGeminiDraftCoaching(){
+const body=(document.getElementById('draftBody')?.value||'').trim();
+if(!body){toast('먼저 탐구 보고서 초안을 입력하세요','error');return;}
+let apiKey='';
+try{apiKey=(document.getElementById('geminiApiKeyInput')?.value||localStorage.getItem('howlab_gemini_key_v1')||'').trim();}catch(e){}
+if(!apiKey){toast('AI 자료분석 모달 하단에서 Gemini API Key를 먼저 입력하면 온라인 첨삭을 사용할 수 있습니다','error');return;}
+const btn=document.getElementById('btnGeminiDraft');
+if(btn){btn.disabled=true;btn.textContent='✨ 첨삭 중...';}
+try{
+const ds=getActiveAnalysisDataset();
+const an=ds?analyzeDataset(ds):lastCoachAnalysis;
+const statCtx=an?an.results.map(r=>`${r.name}: 평균${r.mean.toFixed(2)}${r.unit}, 최고${r.max.toFixed(2)}, 최저${r.min.toFixed(2)}, 기울기${r.slope.toFixed(4)}/s, 이상치${r.outliers.length}건`).join(' | '):'측정 통계 없음';
+const prompt=`과학 교사로서 학생의 MBL 탐구 보고서 초안을 실제 센서 측정 통계와 대조해 친절하고 구체적으로 첨삭 피드백해주세요(잘한 점 2가지, 보완할 점 2가지, 다듬은 모범 문장 1개).\n[실제 측정 통계] ${statCtx}\n[학생 초안]\n${body}`;
+const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+});
+if(!resp.ok)throw new Error('HTTP '+resp.status);
+const j=await resp.json();
+const fb=j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('\n')||'';
+if(!fb)throw new Error('응답 없음');
+document.getElementById('draftFeedbackList').innerHTML+=`<div class="rubric-item" style="background:var(--butter-paper)"><b>✨ Gemini 온라인 맞춤 첨삭:</b><div style="white-space:pre-wrap;margin-top:4px">${fb.replace(/</g,'&lt;')}</div></div>`;
+playSfx('levelup');
+toast('✨ Gemini 온라인 맞춤 첨삭이 완료되었습니다!','success');
+}catch(e){
+toast('온라인 Gemini 연결 불가(단독 AP 오프라인 모드이거나 키 오류): '+e.message,'error');
+}finally{
+if(btn){btn.disabled=false;btn.textContent='✨ 온라인 Gemini 첨삭';}
+}
 }
 
 // ── v3.0 원클릭 과학실험 수업 프리셋 ──
 const LAB_PRESETS={
-smart_farm:{title:'🌱 수분·수위 스마트팜',sensors:['water_level','soil_moisture','ds18b20'],sections:['sec-sensors','sec-chart','sec-controls','sec-rules'],enableFarmRules:true},
-water_quality:{title:'🧪 수질 분석 실험',sensors:['ds18b20','ph_sensor','tds_water'],sections:['sec-sensors','sec-chart','sec-controls']},
-physics:{title:'📏 물리 운동·거리',sensors:['vl53l0x_tof','photo_interrupter','button_sw'],sections:['sec-sensors','sec-chart','sec-controls','sec-actuators']},
-weather:{title:'🌤️ 기상·빛 관측',sensors:['bh1750_lux','bme_pressure','bmp_altitude','bmp_temp'],sections:['sec-sensors','sec-chart','sec-controls']}
+smart_farm:{title:'🌱 수분·수위 스마트팜',sensors:['water_level','soil_moisture','ds18b20'],sections:['sec-sensors','sec-chart','sec-coach','sec-controls','sec-rules'],enableFarmRules:true},
+water_quality:{title:'🧪 수질 분석 실험',sensors:['ds18b20','ph_sensor','tds_water'],sections:['sec-sensors','sec-chart','sec-coach','sec-controls']},
+physics:{title:'📏 물리 운동·거리',sensors:['vl53l0x_tof','photo_interrupter','button_sw'],sections:['sec-sensors','sec-chart','sec-coach','sec-controls','sec-actuators']},
+weather:{title:'🌤️ 기상·빛 관측',sensors:['bh1750_lux','bme_pressure','bmp_altitude','bmp_temp'],sections:['sec-sensors','sec-chart','sec-coach','sec-controls']}
 };
 async function applyLabPreset(key){
 const p=LAB_PRESETS[key];
