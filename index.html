@@ -1481,27 +1481,6 @@ ctx.strokeStyle='rgba(155,136,108,0.25)';ctx.lineWidth=1;
 for(let i=0;i<=4;i++){
 const y=p.t+ph*i/4;
 ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
-// v3.2 최소제곱 선형 회귀 추세선(y = ax + b) 오버레이
-if(this.showTrendline&&ds.data.length>=3){
-const m=ds.data.length;
-let sx=0,sy=0,sxx=0,sxy=0;
-for(let i=0;i<m;i++){sx+=i;sy+=ds.data[i];sxx+=i*i;sxy+=i*ds.data[i];}
-const den=m*sxx-sx*sx;
-if(Math.abs(den)>1e-9){
-const sl=(m*sxy-sx*sy)/den;
-const ic=(sy-sl*sx)/m;
-const y0v=ic, y1v=sl*(m-1)+ic;
-const x0=p.l, x1=p.l+pw*(m-1)/(this.maxPts-1);
-const r0=this.normalized?((y0v-dMin)/(dMax-dMin)):((y0v-mn)/(mx-mn));
-const r1=this.normalized?((y1v-dMin)/(dMax-dMin)):((y1v-mn)/(mx-mn));
-const py0=Math.max(p.t,Math.min(p.t+ph,p.t+ph-r0*ph));
-const py1=Math.max(p.t,Math.min(p.t+ph,p.t+ph-r1*ph));
-ctx.save();
-ctx.strokeStyle=ds.color;ctx.globalAlpha=0.55;ctx.lineWidth=1.8;ctx.setLineDash([6,4]);
-ctx.beginPath();ctx.moveTo(x0,py0);ctx.lineTo(x1,py1);ctx.stroke();
-ctx.restore();
-}
-}
 }
 
 let mn=Infinity,mx=-Infinity,hasData=false;
@@ -2072,9 +2051,6 @@ if(!chart.datasets[s.id])chart.addDS(s.id,s.name,s.unit);
 });
 chart.draw();
 updateLiveStatsBar();
-if(dataCount>=2&&(dataCount%2===0||dataCount===3)){
-runLiveCoaching(false);
-}
 }
 
 // ── 모달: 센서 추가 & 즉시 테스트 읽기 ──
