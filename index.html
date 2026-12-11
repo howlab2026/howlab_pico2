@@ -1441,7 +1441,7 @@ const chart=new SciChart(document.getElementById('chart'));
 // ── 가상 백엔드 시뮬레이터 (Mock Backend for GitHub Pages & Offline) ──
 // 단독 AP(192.168.4.1) 및 ipTIME 공유기 STA(192.168.0.x 등) 실물 피코 접속 모두 자동 인식
 const _hn = window.location.hostname || '';
-const isPicoHardware = (window.location.protocol !== 'file:' && !_hn.includes('github.io') && _hn !== '');
+const isPicoHardware = (window.location.protocol !== 'file:' && !_hn.includes('github.io') && !_hn.includes('vercel.app') && _hn !== '');
 let isDemoMode = !isPicoHardware;
 
 function setDemoMode(active){
