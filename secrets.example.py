@@ -1,15 +1,19 @@
-# secrets.example.py
-# 하우랩교습소 피코2W Wi-Fi AP 및 네트워크 설정 템플릿
-#
-# 사용 방법:
-# 이 파일을 'secrets.py'로 복사하거나 수정하여 사용하세요.
-# 피코 2W에 업로드: mpremote connect COM8 cp secrets.py :secrets.py
-
 secrets = {
-    'ssid': 'howlab_pico2',          # 피코 2W가 생성할 Wi-Fi AP 이름 (SSID)
-    'pw': '12345678',                # Wi-Fi AP 접속 비밀번호 (8자 이상)
-    'ip': '192.168.4.1',             # 피코 2W 고정 IP 주소
-    'netmask': '255.255.255.0',      # 서브넷 마스크
-    'gateway': '192.168.4.1',        # 게이트웨이 주소
-    'dns': '8.8.8.8'                 # DNS 주소
+    # 네트워크 모드 선택: 'ap' (단독 AP) / 'sta' (ipTIME 공유기) / 'auto' (공유기 우선, 실패 시 AP)
+    'mode': 'ap',
+
+    # 1) 단독 AP 설정 (공유기 이름과 다르게 설정)
+    'ssid': 'howlab_mbl_ap001',
+    'pw': 'YOUR_AP_PASSWORD',
+    'ip': '192.168.4.1',
+    'netmask': '255.255.255.0',
+    'gateway': '192.168.4.1',
+    'dns': '8.8.8.8',
+
+    # 2) 교실 ipTIME AX3000M 공유기 접속 설정
+    'sta_ssid': 'howlab_mbl',
+    'sta_pw': 'YOUR_ROUTER_PASSWORD',
+    'sta_static_ip': '',
+    'sta_netmask': '255.255.255.0',
+    'sta_gateway': '192.168.0.1',
 }

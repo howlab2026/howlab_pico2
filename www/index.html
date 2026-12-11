@@ -7,369 +7,573 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
---bg:#090a16;--bg2:#121429;--card:rgba(20,23,50,0.85);
---accent:#00d2ff;--accent2:#7a5cff;--green:#00e676;--red:#ff5252;--orange:#ffab40;
---text:#eef0f8;--text2:#8f94ba;--border:rgba(255,255,255,0.08);
---radius:14px;--shadow:0 10px 30px rgba(0,0,0,0.45);
---p-analog:#ffb703;--p-digital:#00e676;--p-i2c:#00d2ff;--p-uart:#e040fb;--p-spi:#7a5cff;
+--paper:#f4ece0;--paper2:#fffdf7;--card:#fffcf5;
+--ink:#3b302a;--ink2:#6f6157;--text:#3b302a;--text2:#6f6157;--line:#d8cbb6;
+--accent:#4f86d6;--accent2:#8a6fd1;--green:#38a87b;--red:#df646c;--orange:#e59342;--yellow:#f6d573;
+--mint-paper:#e8f6ee;--sky-paper:#e8f2fc;--peach-paper:#fdeee4;--lav-paper:#f1ecfc;--butter-paper:#fdf5dc;--kraft:#e8dbc4;
+--radius:16px;--shadow:4px 4px 0 #d5c5ab;--shadow-ink:3px 3px 0 #3b302a;
+--p-analog:#b86512;--p-digital:#1c7d55;--p-i2c:#2561b8;--p-uart:#7c3bb0;--p-spi:#5342b5;
 }
 body{
-font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
-background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+font-family:'Pretendard','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+background-color:var(--paper);
+background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+  linear-gradient(rgba(165,148,122,0.16) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(165,148,122,0.16) 1px, transparent 1px);
+background-size:120px 120px, 24px 24px, 24px 24px;
+color:var(--ink);min-height:100vh;overflow-x:hidden;
 }
 
-/* ── 헤더 ── */
+/* ── 헤더 (노트북 상단 라벨 스타일) ── */
 .header{
-background:linear-gradient(135deg,rgba(0,210,255,0.12),rgba(122,92,255,0.12));
-border-bottom:1px solid var(--border);padding:14px 20px;
-display:flex;align-items:center;justify-content:space-between;
-backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;
+background:var(--paper2);
+border-bottom:3px solid var(--ink);padding:12px 20px;
+display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+position:sticky;top:0;z-index:100;
+box-shadow:0 4px 0 rgba(59,48,42,0.12);
 }
 .header-left{display:flex;align-items:center;gap:10px}
-.header .logo{font-size:1.6rem}
+.header .logo{
+font-size:1.55rem;background:var(--butter-paper);border:2px solid var(--ink);
+border-radius:12px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+box-shadow:2px 2px 0 var(--ink);
+}
 .header h1{
-font-size:1.15rem;font-weight:700;
-background:linear-gradient(135deg,var(--accent),var(--accent2));
--webkit-background-clip:text;-webkit-text-fill-color:transparent;
+font-size:1.12rem;font-weight:900;letter-spacing:-0.3px;color:var(--ink);
 }
+.header h1 span{
+display:inline-block;font-size:0.7rem;background:var(--sky-paper);color:#2561b8;
+border:1.5px solid var(--ink);border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:middle;
+}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .status-badge{
-font-size:0.75rem;padding:5px 12px;border-radius:20px;
-display:flex;align-items:center;gap:6px;font-weight:600;
+font-size:0.75rem;padding:5px 12px;border-radius:12px;
+display:flex;align-items:center;gap:6px;font-weight:800;
+border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
 }
-.status-badge.idle{background:rgba(143,148,186,0.15);color:var(--text2)}
-.status-badge.active{background:rgba(0,230,118,0.15);color:var(--green)}
-.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.status-badge.idle .status-dot{background:var(--text2)}
-.status-badge.active .status-dot{background:var(--green);animation:pulse 1.4s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.status-badge.idle{background:var(--butter-paper);color:var(--ink)}
+.status-badge.active{background:var(--mint-paper);color:#146c48}
+.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:1.5px solid var(--ink)}
+.status-badge.idle .status-dot{background:#d4b98c}
+.status-badge.active .status-dot{background:var(--green);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:0.6}}
 
 .container{max-width:1080px;margin:0 auto;padding:16px}
-.section{margin-bottom:24px}
-.section-title{
-font-size:0.85rem;color:var(--text2);text-transform:uppercase;
-letter-spacing:1px;margin-bottom:12px;font-weight:700;
-display:flex;align-items:center;justify-content:space-between;
+
+/* ── 게임화 탐험가 HUD & 퀘스트 보드 ── */
+.game-hud{
+background:var(--butter-paper);border:2.5px solid var(--ink);border-radius:var(--radius);
+padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow);
+display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+position:relative;
 }
+.game-hud::before{
+content:'';position:absolute;top:-8px;left:22px;width:54px;height:14px;
+background:rgba(246,213,115,0.75);border:1.5px solid rgba(59,48,42,0.35);
+transform:rotate(-2deg);border-radius:2px;pointer-events:none;
+}
+.hud-profile{display:flex;align-items:center;gap:10px}
+.lv-badge{
+background:var(--yellow);color:var(--ink);font-weight:900;font-size:0.84rem;
+padding:5px 11px;border-radius:11px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);
+white-space:nowrap;
+}
+.xp-wrap{min-width:155px}
+.xp-top{display:flex;justify-content:space-between;font-size:0.72rem;font-weight:800;color:var(--ink);margin-bottom:4px}
+.xp-bar{
+width:100%;height:11px;background:#fff;border:2px solid var(--ink);border-radius:8px;overflow:hidden;
+}
+.xp-fill{
+height:100%;width:15%;background:repeating-linear-gradient(45deg,#50c492,#50c492 8px,#38a87b 8px,#38a87b 16px);
+transition:width 0.35s ease;
+}
+.quest-strip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.quest-chip{
+font-size:0.71rem;font-weight:800;padding:4px 9px;border-radius:10px;
+background:#fffdf7;border:1.8px dashed #9d8b76;color:var(--ink2);transition:all 0.2s;
+}
+.quest-chip.done{
+background:var(--mint-paper);border:2px solid var(--ink);color:#146c48;
+box-shadow:2px 2px 0 var(--ink);
+}
+
+/* ── 상단 빠른 집중(보이기/숨기기) 도크 ── */
+.focus-dock{
+background:var(--paper2);border:2.5px solid var(--ink);border-radius:var(--radius);
+padding:10px 14px;margin-bottom:18px;box-shadow:var(--shadow);
+display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+}
+.focus-dock-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dock-label{font-size:0.76rem;font-weight:900;color:var(--ink);margin-right:2px}
+.dock-pill{
+font-size:0.72rem;font-weight:800;padding:5px 10px;border-radius:10px;cursor:pointer;
+border:2px solid var(--ink);background:var(--sky-paper);color:var(--ink);
+box-shadow:0 2px 0 var(--ink);transition:all 0.15s;
+}
+.dock-pill:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+.dock-pill.off{
+background:#f2eadc;color:#8c7d6d;border-style:dashed;border-color:#9e8d79;box-shadow:none;opacity:0.75;
+}
+.dock-pill.focused{
+background:var(--yellow);color:var(--ink);box-shadow:0 2px 0 var(--ink);
+}
+.focus-dock-right{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── 큰 항목별 접이식 종이 카드 섹션 ── */
+.paper-section{
+background:var(--card);border:2.5px solid var(--ink);border-radius:var(--radius);
+box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden;transition:box-shadow 0.2s;
+}
+.paper-section.is-focused{
+box-shadow:0 0 0 3px var(--yellow), 6px 6px 0 var(--ink);
+}
+.paper-sec-bar{
+display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+padding:11px 15px;border-bottom:2.5px solid var(--ink);background:var(--kraft);
+}
+.paper-section.collapsed .paper-sec-bar{border-bottom:none}
+.paper-section[data-tone="sky"] .paper-sec-bar{background:var(--sky-paper)}
+.paper-section[data-tone="mint"] .paper-sec-bar{background:var(--mint-paper)}
+.paper-section[data-tone="butter"] .paper-sec-bar{background:var(--butter-paper)}
+.paper-section[data-tone="peach"] .paper-sec-bar{background:var(--peach-paper)}
+.paper-section[data-tone="lav"] .paper-sec-bar{background:var(--lav-paper)}
+.paper-section[data-tone="kraft"] .paper-sec-bar{background:#efe2cb}
+
+.sec-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+.stage-tag{
+font-size:0.64rem;font-weight:900;letter-spacing:0.5px;padding:2px 7px;border-radius:7px;
+background:var(--ink);color:#fffdf7;
+}
+.sec-name{font-size:0.92rem;font-weight:900;color:var(--ink)}
+.sec-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn-toggle-sec{
+font-size:0.73rem;font-weight:800;padding:5px 10px;border-radius:9px;cursor:pointer;
+border:2px solid var(--ink);background:#fffdf7;color:var(--ink);
+box-shadow:0 2px 0 var(--ink);transition:all 0.12s;display:inline-flex;align-items:center;gap:4px;
+}
+.btn-toggle-sec:hover{background:var(--yellow)}
+.btn-toggle-sec:active{transform:translateY(2px);box-shadow:none}
+.btn-focus-sec{
+font-size:0.72rem;font-weight:800;padding:5px 9px;border-radius:9px;cursor:pointer;
+border:2px solid var(--ink);background:var(--butter-paper);color:var(--ink);
+box-shadow:0 2px 0 var(--ink);transition:all 0.12s;
+}
+.btn-focus-sec.active{background:#f5c542;box-shadow:inset 0 2px 0 rgba(0,0,0,0.12)}
+.btn-focus-sec:active{transform:translateY(2px);box-shadow:none}
+
+.paper-sec-body{padding:16px}
+.paper-section.collapsed .paper-sec-body{display:none}
+
 .badge{
-font-size:0.7rem;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.08);color:var(--accent);
+font-size:0.7rem;padding:2px 8px;border-radius:8px;
+background:#fffdf7;color:var(--ink);border:1.5px solid var(--ink);font-weight:800;
 }
 
 .card{
-background:var(--card);border:1px solid var(--border);
-border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
-backdrop-filter:blur(12px);transition:all 0.25s ease;
+background:var(--paper2);border:2px solid var(--ink);
+border-radius:14px;padding:14px;box-shadow:3px 3px 0 #dfd1b8;transition:all 0.2s ease;
 }
 
 /* ── 실물 하드웨어 피코 2W + Grove 쉴드 보드 비주얼 맵 ── */
-.pico-board-view{
-background:linear-gradient(145deg,rgba(14,17,40,0.95),rgba(22,27,60,0.9));
-border:1px solid rgba(0,210,255,0.25);border-radius:16px;padding:16px;
-box-shadow:0 8px 32px rgba(0,0,0,0.5);margin-bottom:22px;
-}
-.board-header{
-display:flex;justify-content:space-between;align-items:center;
-margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);
-}
-.board-title{font-size:0.95rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px}
-.board-switch-wrap{display:flex;align-items:center;gap:8px}
 .board-switch-badge{
-font-size:0.75rem;padding:3px 10px;border-radius:12px;
-background:rgba(255,171,64,0.15);color:var(--orange);border:1px solid rgba(255,171,64,0.3);
+font-size:0.72rem;padding:4px 10px;border-radius:9px;font-weight:800;
+background:var(--peach-paper);color:#a64c12;border:1.8px solid var(--ink);
 }
-
 .board-layout{
-display:grid;grid-template-columns:1fr 140px 1fr;gap:12px;align-items:stretch;
+display:grid;grid-template-columns:1fr 142px 1fr;gap:12px;align-items:stretch;
 }
 .board-side{display:flex;flex-direction:column;gap:8px}
 .board-side-title{
-font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;
-font-weight:700;text-align:center;margin-bottom:2px;
+font-size:0.72rem;color:var(--ink2);letter-spacing:0.4px;
+font-weight:900;text-align:center;margin-bottom:2px;
+background:#f2eadc;border:1.5px dashed #a8967e;border-radius:8px;padding:3px 6px;
 }
 .grove-port-card{
-background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);
-border-radius:10px;padding:8px 10px;transition:all 0.2s;position:relative;
+background:#fffdf7;border:2px solid #b9a890;
+border-radius:11px;padding:8px 10px;transition:all 0.18s;position:relative;
+box-shadow:2px 2px 0 #e3d6be;
 }
 .grove-port-card.active{
-background:rgba(0,210,255,0.12);border-color:var(--accent);
-box-shadow:0 0 14px rgba(0,210,255,0.25);
+background:var(--sky-paper);border-color:var(--ink);
+box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px);
 }
 .port-card-top{display:flex;justify-content:space-between;align-items:center}
-.port-name{font-size:0.82rem;font-weight:700;color:#fff}
-.port-tag{font-size:0.65rem;padding:1px 5px;border-radius:4px;font-weight:600}
-.port-tag.analog{background:rgba(255,183,3,0.2);color:var(--p-analog)}
-.port-tag.digital{background:rgba(0,230,118,0.2);color:var(--p-digital)}
-.port-tag.i2c{background:rgba(0,210,255,0.2);color:var(--p-i2c)}
-.port-tag.uart{background:rgba(224,64,251,0.2);color:var(--p-uart)}
-.port-tag.spi{background:rgba(122,92,255,0.2);color:var(--p-spi)}
-.port-pins{font-size:0.68rem;color:var(--text2);margin-top:2px}
+.port-name{font-size:0.82rem;font-weight:900;color:var(--ink)}
+.port-tag{font-size:0.63rem;padding:1px 6px;border-radius:6px;font-weight:800;border:1.5px solid var(--ink)}
+.port-tag.analog{background:#ffebd0;color:var(--p-analog)}
+.port-tag.digital{background:#daf5e7;color:var(--p-digital)}
+.port-tag.i2c{background:#dcecff;color:var(--p-i2c)}
+.port-tag.uart{background:#f2e2ff;color:var(--p-uart)}
+.port-tag.spi{background:#e5e2ff;color:var(--p-spi)}
+.port-pins{font-size:0.68rem;color:var(--ink2);margin-top:2px;font-weight:600}
 .port-attached{
-font-size:0.7rem;color:var(--accent);margin-top:4px;font-weight:600;
+font-size:0.71rem;color:#2561b8;margin-top:4px;font-weight:800;
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
-/* 가운데 피코 2W 모듈 그래픽 */
+/* 가운데 피코 2W 페이퍼 크래프트 그래픽 */
 .pico-center{
-background:linear-gradient(180deg,#005b38,#003d25);
-border:2px solid #00e676;border-radius:12px;padding:12px 6px;
+background:repeating-linear-gradient(135deg,#66b994,#66b994 12px,#5cae89 12px,#5cae89 24px);
+border:2.5px solid var(--ink);border-radius:14px;padding:12px 6px;
 display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-position:relative;box-shadow:inset 0 0 20px rgba(0,0,0,0.6);
+position:relative;box-shadow:4px 4px 0 #cbbba0;
 }
 .pico-usb{
-width:28px;height:12px;background:#bbb;border-radius:3px 3px 0 0;
-border:1px solid #fff;margin-bottom:6px;
+width:30px;height:12px;background:#e6e2d8;border-radius:4px 4px 1px 1px;
+border:2px solid var(--ink);margin-bottom:6px;
 }
 .pico-chip{
-width:36px;height:36px;background:#111;border:1px solid #444;border-radius:4px;
+width:40px;height:40px;background:#3b302a;border:2px solid #fffdf7;border-radius:6px;
 display:flex;align-items:center;justify-content:center;font-size:0.55rem;
-color:#aaa;text-align:center;font-weight:700;
+color:#f6d573;text-align:center;font-weight:800;
 }
 .pico-shield-can{
-width:56px;height:40px;background:linear-gradient(135deg,#c0c0c0,#808080);
-border-radius:4px;margin-top:8px;display:flex;align-items:center;
-justify-content:center;font-size:0.5rem;color:#222;font-weight:800;
-box-shadow:0 2px 6px rgba(0,0,0,0.4);
+width:60px;height:40px;background:#f5f0e4;border:2px solid var(--ink);
+border-radius:6px;margin-top:8px;display:flex;align-items:center;
+justify-content:center;font-size:0.52rem;color:var(--ink);font-weight:900;
+box-shadow:2px 2px 0 rgba(59,48,42,0.25);
 }
-.pico-label{font-size:0.68rem;font-weight:800;color:#fff;margin-top:6px;letter-spacing:0.5px}
+.pico-label{font-size:0.72rem;font-weight:900;color:#fffdf7;margin-top:6px;background:var(--ink);padding:2px 7px;border-radius:6px}
 
-/* ── 센서 카테고리 탭 & 추가 버튼 ── */
+/* ── 센서 카테고리 탭 ── */
 .sensor-action-bar{
 display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;
 }
-.category-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.category-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
 .tab-btn{
-background:rgba(255,255,255,0.05);border:1px solid var(--border);
-color:var(--text2);padding:6px 12px;border-radius:20px;font-size:0.75rem;
-font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;
+background:#fffdf7;border:2px solid var(--ink);
+color:var(--ink);padding:6px 13px;border-radius:11px;font-size:0.76rem;
+font-weight:800;cursor:pointer;transition:all 0.15s;white-space:nowrap;
+box-shadow:0 3px 0 #d5c5ab;
 }
-.tab-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.2)}
-.tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+.tab-btn:hover{background:var(--butter-paper)}
+.tab-btn:active{transform:translateY(2px);box-shadow:none}
+.tab-btn.active{
+background:var(--accent);color:#fffdf7;border-color:var(--ink);
+box-shadow:0 3px 0 var(--ink);
+}
 
-/* ── 센서 그리드 ── */
-.sensor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+/* ── 센서 그리드 (페이퍼 인덱스 카드) ── */
+.sensor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
 .sensor-card{
-position:relative;padding:14px;border-radius:var(--radius);
+position:relative;padding:14px;border-radius:14px;
 cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;
-min-height:165px;
+min-height:172px;background:#fffdf7;border:2px solid var(--ink);box-shadow:3px 3px 0 #d8cab3;
 }
-.sensor-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.2)}
+.sensor-card:hover{transform:translate(-1px,-2px);box-shadow:5px 5px 0 #cbbba0}
 .sensor-card.selected{
-border-color:var(--accent);
-background:linear-gradient(145deg,rgba(0,210,255,0.1),rgba(122,92,255,0.1));
-box-shadow:0 0 20px rgba(0,210,255,0.15);
+border:2.5px solid var(--ink);
+background:var(--mint-paper);
+box-shadow:4px 4px 0 var(--ink);
 }
 .sensor-card-top{display:flex;justify-content:space-between;align-items:flex-start}
-.sensor-card .icon{font-size:1.8rem;filter:grayscale(0.6)}
-.sensor-card.selected .icon{filter:grayscale(0)}
+.sensor-card .icon{font-size:1.7rem;transition:transform 0.2s}
+.sensor-card.selected .icon{transform:scale(1.1)}
 .sensor-toggle{
-width:32px;height:18px;border-radius:9px;background:rgba(255,255,255,0.12);
-position:relative;transition:background 0.25s;flex-shrink:0;
+width:36px;height:20px;border-radius:10px;background:#e4d9c5;border:2px solid var(--ink);
+position:relative;transition:background 0.2s;flex-shrink:0;
 }
-.sensor-card.selected .sensor-toggle{background:var(--accent)}
+.sensor-card.selected .sensor-toggle{background:var(--green)}
 .sensor-toggle::after{
-content:'';position:absolute;top:2px;left:2px;
-width:14px;height:14px;border-radius:50%;background:#fff;
-transition:transform 0.25s;
+content:'';position:absolute;top:1px;left:2px;
+width:14px;height:14px;border-radius:50%;background:#fffdf7;border:1.5px solid var(--ink);
+transition:transform 0.2s;
 }
-.sensor-card.selected .sensor-toggle::after{transform:translateX(14px)}
-.sensor-card .name{font-size:0.85rem;font-weight:600;color:var(--text);margin-top:8px}
+.sensor-card.selected .sensor-toggle::after{transform:translateX(15px)}
+.sensor-card .name{font-size:0.86rem;font-weight:800;color:var(--ink);margin-top:8px}
 .sensor-card .value{
-font-size:1.3rem;font-weight:700;margin:6px 0;
-color:var(--text2);font-variant-numeric:tabular-nums;
+font-size:1.36rem;font-weight:900;margin:6px 0;
+color:#928373;font-variant-numeric:tabular-nums;
 }
-.sensor-card.selected .value{color:var(--accent)}
-.sensor-card .unit{font-size:0.75rem;color:var(--text2);margin-left:2px}
+.sensor-card.selected .value{color:#1b5bb8}
+.sensor-card .unit{font-size:0.75rem;color:var(--ink2);margin-left:3px;font-weight:700}
 
 .sensor-port-selector{
-margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.1);
+margin-top:8px;padding-top:8px;border-top:2px dashed #cbbba0;
 display:flex;align-items:center;justify-content:space-between;gap:6px;
 }
-.port-label{font-size:0.7rem;color:var(--text2);font-weight:600}
+.port-label{font-size:0.7rem;color:var(--ink2);font-weight:800}
 .port-select{
-background:rgba(10,12,28,0.9);border:1px solid rgba(0,210,255,0.3);
-color:var(--text);font-size:0.72rem;border-radius:6px;padding:3px 6px;
-outline:none;cursor:pointer;transition:border-color 0.2s;max-width:115px;
+background:#fffdf7;border:1.8px solid var(--ink);
+color:var(--ink);font-size:0.72rem;font-weight:800;border-radius:8px;padding:3px 6px;
+outline:none;cursor:pointer;max-width:115px;
 }
 
-/* ── 차트 ── */
-.chart-card{position:relative}
+/* ── 차트 (모눈종이 실험 그래프) ── */
 .chart-header{
-display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;
+display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;
 }
-.chart-title{font-size:0.9rem;font-weight:700;color:var(--text)}
-.chart-stats{display:flex;gap:14px;font-size:0.75rem;color:var(--text2)}
-.chart-stats span{color:var(--accent);font-weight:700}
-.chart-wrapper{width:100%;height:320px;position:relative}
+.chart-stats{display:flex;gap:10px;font-size:0.76rem;color:var(--ink);font-weight:800}
+.chart-stats>div{
+background:var(--butter-paper);border:1.8px solid var(--ink);border-radius:9px;padding:3px 9px;
+}
+.chart-stats span{color:#2561b8;font-weight:900}
+.chart-wrapper{
+width:100%;height:320px;position:relative;
+background:#fffdf7;border:2px solid var(--ink);border-radius:12px;padding:4px;
+box-shadow:inset 0 2px 6px rgba(59,48,42,0.06);
+}
 canvas{width:100%!important;height:100%!important;display:block}
 
-/* ── 컨트롤 버튼 ── */
+/* ── 입체 게임 버튼 ── */
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn{
-border:none;border-radius:10px;padding:10px 18px;
-font-size:0.85rem;font-weight:600;cursor:pointer;
-transition:all 0.2s ease;display:flex;align-items:center;gap:6px;
+border:2px solid var(--ink);border-radius:12px;padding:9px 16px;
+font-size:0.84rem;font-weight:800;cursor:pointer;
+transition:all 0.12s ease;display:inline-flex;align-items:center;gap:6px;
+box-shadow:0 4px 0 var(--ink);
 }
-.btn:active{transform:scale(0.96)}
-.btn-start{background:var(--green);color:#000}
-.btn-start:hover{box-shadow:0 0 20px rgba(0,230,118,0.35)}
-.btn-stop{background:var(--red);color:#fff}
-.btn-stop:hover{box-shadow:0 0 20px rgba(255,82,82,0.35)}
-.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
-.btn-secondary{background:rgba(255,255,255,0.08);color:var(--text)}
-.btn-secondary:hover{background:rgba(255,255,255,0.15)}
-.btn:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+.btn:hover{filter:brightness(1.03)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn-start{background:#52c997;color:var(--ink)}
+.btn-stop{background:#f07b82;color:#fffdf7}
+.btn-accent{background:#7eaef2;color:var(--ink)}
+.btn-secondary{background:#fffdf7;color:var(--ink)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;box-shadow:0 2px 0 #9b8c78}
 
 .interval-group{
 display:flex;align-items:center;gap:6px;
-background:rgba(255,255,255,0.05);border-radius:10px;padding:5px 10px;
+background:var(--butter-paper);border:2px solid var(--ink);border-radius:12px;padding:5px 10px;
 }
-.interval-group label{font-size:0.8rem;color:var(--text2);white-space:nowrap}
+.interval-group label{font-size:0.8rem;color:var(--ink);white-space:nowrap;font-weight:800}
 .interval-group input{
-width:52px;background:rgba(255,255,255,0.1);border:1px solid var(--border);
-border-radius:6px;padding:4px 4px;color:var(--text);
-font-size:0.85rem;text-align:center;outline:none;
+width:52px;background:#fffdf7;border:2px solid var(--ink);
+border-radius:8px;padding:4px 4px;color:var(--ink);font-weight:900;
+font-size:0.84rem;text-align:center;outline:none;
 }
 .step-btn{
-background:rgba(255,255,255,0.12);border:1px solid var(--border);color:var(--text);
-width:24px;height:24px;border-radius:6px;cursor:pointer;font-weight:700;font-size:0.85rem;
-display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s;
+background:#fffdf7;border:2px solid var(--ink);color:var(--ink);
+width:26px;height:26px;border-radius:8px;cursor:pointer;font-weight:900;font-size:0.86rem;
+display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 0 var(--ink);
 }
-.step-btn:hover{background:var(--accent);color:#000}
-.step-btn:active{transform:scale(0.9)}
-.preset-chips{display:flex;gap:3px;margin-left:4px}
+.step-btn:active{transform:translateY(2px);box-shadow:none}
+.preset-chips{display:flex;gap:4px;margin-left:4px}
 .preset-chip{
-background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
-color:var(--text2);font-size:0.68rem;padding:2px 5px;border-radius:4px;cursor:pointer;
+background:#fffdf7;border:1.5px solid var(--ink);
+color:var(--ink);font-size:0.68rem;font-weight:800;padding:2px 6px;border-radius:6px;cursor:pointer;
 }
-.preset-chip:hover{background:rgba(56,189,248,0.2);color:var(--accent);border-color:var(--accent)}
+.preset-chip:hover{background:var(--yellow)}
 
 .setting-group{
 display:flex;align-items:center;gap:8px;
-background:rgba(255,255,255,0.05);border-radius:10px;padding:5px 10px;
+background:var(--sky-paper);border:2px solid var(--ink);border-radius:12px;padding:5px 10px;
 }
-.setting-group label{font-size:0.8rem;color:var(--text2);white-space:nowrap}
+.setting-group label{font-size:0.8rem;color:var(--ink);white-space:nowrap;font-weight:800}
 .setting-group select{
-background:rgba(255,255,255,0.1);border:1px solid var(--border);
-border-radius:6px;padding:4px 6px;color:var(--text);font-size:0.8rem;outline:none;cursor:pointer;
+background:#fffdf7;border:2px solid var(--ink);
+border-radius:8px;padding:4px 8px;color:var(--ink);font-size:0.8rem;font-weight:800;outline:none;cursor:pointer;
 }
-.setting-group select option{background:#121528;color:var(--text)}
+.setting-group select option{background:#fffdf7;color:var(--ink)}
 
 /* ── 파일 목록 ── */
 .file-list{max-height:220px;overflow-y:auto}
 .file-item{
 display:flex;align-items:center;justify-content:space-between;
-padding:10px 12px;border-bottom:1px solid var(--border);transition:background 0.2s;
+padding:10px 12px;border-bottom:1.8px dashed #d3c3a9;transition:background 0.15s;border-radius:8px;
 }
 .file-item:last-child{border-bottom:none}
-.file-item:hover{background:rgba(255,255,255,0.04)}
+.file-item:hover{background:var(--butter-paper)}
 .file-info{display:flex;align-items:center;gap:8px}
-.file-name{font-size:0.82rem;font-weight:600;color:var(--text)}
-.file-size{font-size:0.72rem;color:var(--text2)}
+.file-name{font-size:0.83rem;font-weight:800;color:var(--ink)}
+.file-size{font-size:0.72rem;color:var(--ink2);font-weight:600}
 .file-actions{display:flex;gap:6px}
-.btn-sm{padding:5px 10px;font-size:0.75rem;border-radius:6px}
+.btn-sm{padding:5px 10px;font-size:0.74rem;border-radius:9px;box-shadow:0 3px 0 var(--ink)}
+.btn-sm:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 
 /* ── Pico 파일 탐색기 & 웹 에디터 ── */
 .ide-container{
-display:grid;grid-template-columns:260px 1fr;gap:12px;
-min-height:380px;background:rgba(12,14,32,0.85);border-radius:var(--radius);
-border:1px solid var(--border);overflow:hidden;
+display:grid;grid-template-columns:260px 1fr;gap:0;
+min-height:380px;background:#fffdf7;border-radius:14px;
+border:2px solid var(--ink);overflow:hidden;box-shadow:3px 3px 0 #d5c5ab;
 }
 .ide-sidebar{
-border-right:1px solid var(--border);padding:12px;display:flex;flex-direction:column;
-background:rgba(0,0,0,0.2);
+border-right:2px solid var(--ink);padding:12px;display:flex;flex-direction:column;
+background:#f6efe2;
 }
 .ide-sidebar-header{
 display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
 }
 .ide-path-bar{
-font-size:0.72rem;color:var(--text2);background:rgba(255,255,255,0.05);
-padding:4px 8px;border-radius:6px;margin-bottom:8px;font-family:monospace;
+font-size:0.72rem;color:var(--ink);background:#fffdf7;border:1.8px solid var(--ink);
+padding:5px 8px;border-radius:8px;margin-bottom:8px;font-family:monospace;font-weight:700;
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.ide-file-tree{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.ide-file-tree{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
 .ide-tree-item{
 display:flex;align-items:center;justify-content:space-between;
-padding:6px 8px;border-radius:6px;font-size:0.78rem;cursor:pointer;
-transition:background 0.15s;color:var(--text);
+padding:6px 8px;border-radius:8px;font-size:0.78rem;cursor:pointer;
+transition:background 0.15s;color:var(--ink);font-weight:600;border:1.5px solid transparent;
 }
-.ide-tree-item:hover{background:rgba(255,255,255,0.08)}
-.ide-tree-item.active{background:rgba(0,210,255,0.15);color:var(--accent);font-weight:600}
+.ide-tree-item:hover{background:#ece2cf}
+.ide-tree-item.active{background:var(--butter-paper);border-color:var(--ink);color:var(--ink);font-weight:800}
 .ide-tree-name{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ide-tree-del{color:var(--red);opacity:0.6;padding:2px 4px;font-size:0.7rem}
+.ide-tree-del{color:var(--red);opacity:0.75;padding:2px 4px;font-size:0.7rem}
 .ide-tree-del:hover{opacity:1}
 
-.ide-editor-area{display:flex;flex-direction:column;padding:12px}
+.ide-editor-area{display:flex;flex-direction:column;padding:12px;background:#fffdf7}
 .ide-editor-header{
-display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;
+display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;
 }
-.ide-current-file{font-size:0.82rem;font-weight:700;color:var(--accent);font-family:monospace}
+.ide-current-file{font-size:0.82rem;font-weight:800;color:#2561b8;font-family:monospace}
 .ide-editor-actions{display:flex;gap:6px}
 .ide-textarea{
-flex:1;background:rgba(5,7,18,0.9);border:1px solid var(--border);
-border-radius:8px;padding:12px;color:#a8ff60;font-family:'Courier New',Consolas,monospace;
-font-size:0.85rem;line-height:1.45;resize:none;outline:none;
+flex:1;background:#fcf8ee;border:2px solid var(--ink);
+border-radius:10px;padding:12px;color:#2e2621;font-family:'Consolas','Courier New',monospace;
+font-size:0.84rem;line-height:1.5;resize:none;outline:none;
 }
-.ide-textarea:focus{border-color:rgba(0,210,255,0.4)}
+.ide-textarea:focus{box-shadow:0 0 0 3px rgba(246,213,115,0.55)}
 
 /* ── 모달 ── */
 .modal-overlay{
 position:fixed;top:0;left:0;right:0;bottom:0;
-background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);
+background:rgba(59,48,42,0.45);backdrop-filter:blur(4px);
 display:flex;align-items:center;justify-content:center;
-z-index:200;opacity:0;pointer-events:none;transition:opacity 0.25s;
+z-index:200;opacity:0;pointer-events:none;transition:opacity 0.2s;
 }
 .modal-overlay.open{opacity:1;pointer-events:auto}
 .modal{
-background:var(--bg2);border:1px solid rgba(0,210,255,0.3);
-border-radius:16px;width:90%;max-width:520px;max-height:90vh;
-overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.7);
+background:#fffdf7;border:3px solid var(--ink);
+border-radius:18px;width:90%;max-width:520px;max-height:90vh;
+overflow-y:auto;padding:20px;box-shadow:8px 8px 0 var(--ink);
 }
 .modal-header{
-display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;
+display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;
+padding-bottom:10px;border-bottom:2px dashed #cbbba0;
 }
-.modal-title{font-size:1.05rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:6px}
-.modal-close{background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer}
-.form-group{margin-bottom:14px}
-.form-group label{display:block;font-size:0.78rem;color:var(--text2);margin-bottom:5px;font-weight:600}
+.modal-title{font-size:1.05rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px}
+.modal-close{background:var(--peach-paper);border:2px solid var(--ink);border-radius:8px;width:30px;height:30px;color:var(--ink);font-size:1.2rem;font-weight:900;cursor:pointer;line-height:1}
+.form-group{margin-bottom:13px}
+.form-group label{display:block;font-size:0.78rem;color:var(--ink);margin-bottom:5px;font-weight:800}
 .form-control{
-width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);
-border-radius:8px;padding:8px 12px;color:var(--text);font-size:0.85rem;outline:none;
+width:100%;background:#fcf8ee;border:2px solid var(--ink);
+border-radius:10px;padding:8px 11px;color:var(--ink);font-size:0.84rem;font-weight:600;outline:none;
 }
-.form-control:focus{border-color:var(--accent)}
+.form-control:focus{background:#ffffff;box-shadow:0 0 0 3px rgba(246,213,115,0.5)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .test-panel{
-background:rgba(0,210,255,0.06);border:1px dashed rgba(0,210,255,0.3);
-border-radius:10px;padding:12px;margin:16px 0;
+background:var(--sky-paper);border:2px dashed var(--ink);
+border-radius:12px;padding:12px;margin:14px 0;
 }
 .test-panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.test-val-display{font-size:1.1rem;font-weight:700;color:var(--accent);font-family:monospace}
+.test-val-display{font-size:1.08rem;font-weight:900;color:#2561b8;font-family:monospace}
 
-/* ── 토스트 ── */
+/* ── 토스트 (종이 스티커 알림) ── */
 .toast{
-position:fixed;bottom:20px;right:20px;padding:12px 20px;
-border-radius:10px;font-size:0.85rem;font-weight:600;
-background:var(--card);border:1px solid var(--border);
-box-shadow:var(--shadow);transform:translateY(100px);opacity:0;
-transition:all 0.3s cubic-bezier(0.18,0.89,0.32,1.28);z-index:999;
+position:fixed;bottom:20px;right:20px;padding:11px 18px;
+border-radius:12px;font-size:0.84rem;font-weight:800;
+background:#fffdf7;color:var(--ink);border:2.5px solid var(--ink);
+box-shadow:4px 4px 0 var(--ink);transform:translateY(110px);opacity:0;
+transition:all 0.25s cubic-bezier(0.18,0.89,0.32,1.28);z-index:999;
 }
 .toast.show{transform:translateY(0);opacity:1}
-.toast.success{border-color:var(--green);color:var(--green)}
-.toast.error{border-color:var(--red);color:var(--red)}
+.toast.success{background:var(--mint-paper);color:#146c48}
+.toast.error{background:var(--peach-paper);color:#b83842}
 
 /* ── 데모 배너 ── */
 .demo-banner{
-background:linear-gradient(90deg,rgba(122,92,255,0.2),rgba(0,210,255,0.2));
-border-bottom:1px solid rgba(0,210,255,0.3);
-padding:9px 18px;font-size:0.8rem;color:#eef0f8;
+background:var(--lav-paper);
+border-bottom:2.5px solid var(--ink);
+padding:8px 18px;font-size:0.79rem;color:var(--ink);font-weight:600;
 display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
-backdrop-filter:blur(10px);
 }
 .demo-badge{
-background:linear-gradient(135deg,#ffab40,#ff5252);
-color:#fff;font-weight:800;font-size:0.68rem;padding:2px 8px;border-radius:10px;
-letter-spacing:0.5px;
+background:var(--yellow);border:1.8px solid var(--ink);
+color:var(--ink);font-weight:900;font-size:0.67rem;padding:2px 8px;border-radius:8px;
+box-shadow:2px 2px 0 var(--ink);
 }
 
+/* ── 액추에이터 제어 패널 & 기자재 뱃지 ── */
+.act-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.act-card{background:#fffdf7;border:2px solid var(--ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:3px 3px 0 #d5c5ab}
+.act-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #cbbba0;padding-bottom:8px}
+.act-title{font-size:0.88rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px}
+.act-model{font-size:0.66rem;color:var(--ink2);font-family:monospace;font-weight:700}
+.act-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.act-slider{flex:1;min-width:110px;accent-color:var(--accent);cursor:pointer}
+.hw-pill{font-size:0.62rem;padding:1px 7px;border-radius:7px;font-weight:800;margin-left:4px;border:1.5px solid var(--ink)}
+.hw-pill.live{background:var(--mint-paper);color:#146c48}
+.hw-pill.sim{background:#f1e8d8;color:var(--ink2)}
+.kit-tag{font-size:0.62rem;padding:1px 7px;border-radius:7px;background:var(--yellow);color:var(--ink);font-weight:900;border:1.5px solid var(--ink)}
+.cal-btn{font-size:0.68rem;font-weight:800;padding:4px 8px;border-radius:8px;background:var(--butter-paper);border:1.8px solid var(--ink);color:var(--ink);cursor:pointer;margin-top:4px;align-self:flex-start;box-shadow:0 2px 0 var(--ink)}
+.cal-btn:hover{background:var(--yellow)}
+.cal-btn:active{transform:translateY(2px);box-shadow:none}
+.wiring-table{width:100%;border-collapse:collapse;font-size:0.76rem;margin-top:8px}
+.wiring-table th,.wiring-table td{padding:7px 8px;border-bottom:1.5px dashed #cbbba0;text-align:left;color:var(--ink)}
+.wiring-table th{color:var(--ink);font-weight:900;background:var(--butter-paper);border-bottom:2px solid var(--ink)}
+
+/* ── v3.0 업그레이드 컴포넌트 (프리셋 바 · 통계 바 · IF-THEN 자동화 · 헬스 배지) ── */
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.health-pill{font-size:0.72rem;font-weight:800;padding:5px 10px;border-radius:12px;background:var(--sky-paper);border:2px solid var(--ink);color:var(--ink);box-shadow:2px 2px 0 #d5c5ab}
+.sound-btn{font-size:0.72rem;font-weight:800;padding:5px 10px;border-radius:12px;background:var(--butter-paper);border:2px solid var(--ink);color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.sound-btn:active{transform:translateY(2px);box-shadow:none}
+.sound-btn.muted{background:#ebe2d2;color:var(--ink2)}
+.preset-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fffdf7;border:2.5px solid var(--ink);border-radius:14px;padding:9px 14px;margin-bottom:16px;box-shadow:4px 4px 0 #d5c5ab}
+.preset-label{font-size:0.76rem;font-weight:900;color:var(--ink);margin-right:2px}
+.preset-btn{font-size:0.74rem;font-weight:800;padding:5px 11px;border-radius:10px;background:var(--mint-paper);border:2px solid var(--ink);color:var(--ink);cursor:pointer;box-shadow:0 2.5px 0 var(--ink);transition:all 0.12s}
+.preset-btn:hover{background:var(--yellow);transform:translateY(-1px)}
+.preset-btn:active{transform:translateY(2px);box-shadow:none}
+.preset-btn.water{background:var(--sky-paper)}
+.preset-btn.phys{background:var(--lav-paper)}
+.preset-btn.weather{background:var(--butter-paper)}
+.chart-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chart-tool-btn{font-size:0.72rem;font-weight:800;padding:4px 10px;border-radius:9px;background:#fffdf7;border:2px solid var(--ink);color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.chart-tool-btn.active{background:var(--yellow)}
+.chart-tool-btn:active{transform:translateY(2px);box-shadow:none}
+.stats-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.stat-card{background:#fffdf7;border:2px solid var(--ink);border-radius:10px;padding:7px 10px;font-size:0.72rem;box-shadow:2px 2px 0 #d5c5ab}
+.stat-card-head{display:flex;align-items:center;justify-content:space-between;font-weight:900;margin-bottom:4px}
+.stat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;border:1.5px solid var(--ink)}
+.stat-nums{display:flex;gap:8px;flex-wrap:wrap;font-family:monospace;font-size:0.71rem;color:var(--ink2)}
+.stat-nums b{color:var(--ink)}
+.cal-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.rule-form{display:grid;grid-template-columns:1.3fr 0.6fr 0.7fr 1.2fr auto;gap:8px;align-items:end;background:#fffdf7;border:2px dashed var(--ink);border-radius:12px;padding:12px;margin-bottom:12px}
+.rule-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.rule-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fffdf7;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;box-shadow:3px 3px 0 #d5c5ab}
+.rule-item.triggered{background:var(--peach-paper);border-color:#b83842}
+.rule-item.disabled{opacity:0.65;background:#f5efe3}
+.rule-meta{display:flex;flex-direction:column;gap:2px}
+.rule-title{font-size:0.84rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rule-expr{font-size:0.73rem;color:var(--ink2);font-family:monospace;font-weight:700}
+.rule-log{background:#fcf8ee;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;max-height:110px;overflow-y:auto;font-size:0.74rem;font-family:monospace}
+.rule-log-row{padding:3px 0;border-bottom:1px dashed #d5c5ab;color:var(--ink)}
+.rule-log-row:last-child{border-bottom:none}
+
+/* ── v3.1 AI 자료분석 버튼 & 실험보고서 모달 ── */
+.btn-ai{
+background:linear-gradient(135deg,#ffe27a 0%,#ffc36b 100%);
+color:var(--ink);border:2.5px solid var(--ink);font-weight:900;
+box-shadow:0 3px 0 var(--ink);
+}
+.btn-ai:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.btn-ai:active{transform:translateY(2px);box-shadow:none}
+.ai-modal{max-width:860px;width:95%;max-height:88vh;overflow-y:auto}
+.ai-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--sky-paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.ai-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.ai-kpi{background:#fffdf7;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;box-shadow:3px 3px 0 #d5c5ab}
+.ai-kpi-label{font-size:0.7rem;font-weight:800;color:var(--ink2)}
+.ai-kpi-val{font-size:1.15rem;font-weight:900;color:var(--ink);margin-top:2px}
+.grade-pill{display:inline-block;padding:2px 9px;border-radius:8px;border:1.8px solid var(--ink);font-weight:900;font-size:0.78rem}
+.grade-A{background:var(--mint-paper);color:#146c48}
+.grade-B{background:var(--butter-paper);color:#8a5600}
+.grade-C{background:var(--peach-paper);color:#b83842}
+.ai-section-title{font-size:0.88rem;font-weight:900;color:var(--ink);margin:14px 0 8px;display:flex;align-items:center;gap:6px;border-bottom:2px dashed #cbbba0;padding-bottom:4px}
+.ai-sensor-card{background:#fffdf7;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:3px 3px 0 #d5c5ab}
+.ai-sensor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ai-stat-table{width:100%;border-collapse:collapse;font-size:0.74rem;margin:6px 0 8px}
+.ai-stat-table th,.ai-stat-table td{padding:5px 7px;border:1.5px solid #cbbba0;text-align:center}
+.ai-stat-table th{background:var(--butter-paper);font-weight:900}
+.ai-insight-list{margin:6px 0 0 16px;font-size:0.79rem;line-height:1.55;color:var(--ink)}
+.ai-insight-list li{margin-bottom:4px}
+.ai-outlier-box{margin-top:8px;background:var(--peach-paper);border:1.8px dashed #b83842;border-radius:10px;padding:8px 10px;font-size:0.75rem;line-height:1.5}
+.ai-outlier-ok{margin-top:8px;background:var(--mint-paper);border:1.8px dashed #146c48;border-radius:10px;padding:7px 10px;font-size:0.75rem;color:#146c48;font-weight:700}
+.ai-corr-box{background:var(--lav-paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:0.79rem;line-height:1.55;margin-bottom:10px}
+.ai-report-textarea{width:100%;min-height:220px;background:#fcf8ee;border:2px solid var(--ink);border-radius:12px;padding:12px;font-family:monospace;font-size:0.78rem;line-height:1.55;color:var(--ink);resize:vertical}
+.ai-actions-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai-gemini-box{margin-top:12px;background:var(--butter-paper);border:2px dashed var(--ink);border-radius:12px;padding:10px 12px;font-size:0.76rem}
+
 @media(max-width:768px){
+.rule-form{grid-template-columns:1fr 1fr}
 .board-layout{grid-template-columns:1fr;gap:10px}
 .pico-center{display:none}
 .sensor-grid{grid-template-columns:1fr 1fr}
@@ -386,39 +590,95 @@ letter-spacing:0.5px;
 <div class="header-left">
 <span class="logo">🔬</span>
 <div>
-<h1>과학실험 센서 플랫폼 <span style="font-size:0.75rem;color:var(--accent)">Grove Shield for Pico 2W</span></h1>
+<h1>과학실험 센서 플랫폼 <span style="font-size:0.74rem;color:var(--accent)">v3.0 · Grove Shield for Pico 2W</span></h1>
 </div>
 </div>
+<div class="header-right">
+<span class="health-pill" id="healthBadge" title="Pico 2W 시스템 상태">🧠 RAM -- · 센서 24종</span>
+<button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()" title="효과음 켜기/끄기">🔊 효과음 ON</button>
 <div class="status-badge idle" id="statusBadge">
 <span class="status-dot"></span>
 <span id="statusText">대기 중</span>
+</div>
 </div>
 </header>
 
 <!-- GitHub Pages 웹 데모 시뮬레이터 알림 배너 -->
 <div class="demo-banner" id="demoBanner" style="display:none">
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-<span class="demo-badge">WEB DEMO</span>
-<span><strong>인터랙티브 웹 데모 모드</strong>: 피코 2W 실물 보드 없이 웹에서 14종 센서 측정, 차트, CSV 로깅 및 IDE를 바로 체험할 수 있습니다.</span>
+<span class="demo-badge">WEB DEMO v3.0</span>
+<span><strong>인터랙티브 웹 데모 모드</strong>: 피코 2W 실물 보드 없이 수분·수위 포함 24종 센서, IF-THEN 자동 제어, 실시간 통계 차트 및 IDE를 즉시 체험할 수 있습니다.</span>
 </div>
 <div style="font-size:0.73rem;color:var(--text2)">
-실물 피코 연결 주소: <code style="background:rgba(0,0,0,0.4);padding:2px 6px;border-radius:4px;color:var(--accent)">http://192.168.4.1/</code>
+실물 피코 연결 주소: <code style="background:#ffffff;border:1px solid rgba(130,155,220,0.3);padding:2px 7px;border-radius:6px;color:#3c6ee0;font-weight:700">http://192.168.4.1/</code>
 </div>
 </div>
 
 <div class="container">
 
-<!-- 1. 실물 사진 기반 Grove Shield for Pi Pico v1.0 보드 비주얼 맵 -->
-<div class="pico-board-view">
-<div class="board-header">
-<div class="board-title">
-<span>🔌</span> Seeed Grove Shield for Pi Pico v1.0 하드웨어 핀맵
+<!-- 게임화 탐험가 HUD (레벨 · XP · 오늘의 실험 퀘스트) -->
+<div class="game-hud" id="gameHud">
+<div class="hud-profile">
+<div class="lv-badge" id="hudLevel">🏅 Lv.1 견습 과학자</div>
+<div class="xp-wrap">
+<div class="xp-top"><span id="hudTitle">실험 탐험 진행도</span><span id="hudXpText">0 / 100 XP</span></div>
+<div class="xp-bar"><div class="xp-fill" id="hudXpFill" style="width:0%"></div></div>
 </div>
-<div class="board-switch-wrap">
-<div class="board-switch-badge">⚡ 전원 스위치: 3.3V / 5V</div>
+</div>
+<div class="quest-strip" id="questStrip">
+<span class="quest-chip" id="q_sensor">① 센서 선택</span>
+<span class="quest-chip" id="q_scan">② I2C 탐색</span>
+<span class="quest-chip" id="q_measure">③ 실험 측정</span>
+<span class="quest-chip" id="q_act">④ 장치 제어</span>
+<span class="quest-chip" id="q_rule">⑤ 자동 제어</span>
+<span class="quest-chip" id="q_csv">⑥ CSV 저장</span>
 </div>
 </div>
 
+<!-- 상단 빠른 집중(보이기/숨기기) 컨트롤 도크 -->
+<div class="focus-dock">
+<div class="focus-dock-left">
+<span class="dock-label">🗂️ 항목 보기:</span>
+<button class="dock-pill" id="dock_sec-board" onclick="toggleSection('sec-board')">🔌 핀맵</button>
+<button class="dock-pill" id="dock_sec-sensors" onclick="toggleSection('sec-sensors')">📊 센서</button>
+<button class="dock-pill" id="dock_sec-chart" onclick="toggleSection('sec-chart')">📈 그래프</button>
+<button class="dock-pill" id="dock_sec-controls" onclick="toggleSection('sec-controls')">🕹️ 측정</button>
+<button class="dock-pill" id="dock_sec-actuators" onclick="toggleSection('sec-actuators')">🎛️ 장치제어</button>
+<button class="dock-pill" id="dock_sec-rules" onclick="toggleSection('sec-rules')">🤖 자동제어</button>
+<button class="dock-pill" id="dock_sec-files" onclick="toggleSection('sec-files')">💾 CSV</button>
+<button class="dock-pill" id="dock_sec-ide" onclick="toggleSection('sec-ide')">📁 에디터</button>
+</div>
+<div class="focus-dock-right">
+<button class="btn btn-secondary btn-sm" onclick="setAllSections(true)">📂 모두 보이기</button>
+<button class="btn btn-secondary btn-sm" onclick="setAllSections(false)">📁 모두 숨기기</button>
+</div>
+</div>
+
+<!-- v3.0 원클릭 과학실험 수업 프리셋 바 -->
+<div class="preset-bar">
+<span class="preset-label">🚀 원클릭 실험 프리셋:</span>
+<button class="preset-btn water" onclick="applyLabPreset('smart_farm')">🌱 수분·수위 스마트팜</button>
+<button class="preset-btn" onclick="applyLabPreset('water_quality')">🧪 수질 분석 (온도·pH·TDS)</button>
+<button class="preset-btn phys" onclick="applyLabPreset('physics')">📏 물리 운동 (ToF·포토게이트)</button>
+<button class="preset-btn weather" onclick="applyLabPreset('weather')">🌤️ 기상·빛 (조도·기압·고도)</button>
+</div>
+
+<!-- 1. 실물 사진 기반 Grove Shield for Pi Pico v1.0 보드 비주얼 맵 -->
+<section class="paper-section" id="sec-board" data-tone="sky">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-board')">
+<span class="stage-tag">STAGE 1</span>
+<span class="sec-name">🔌 Grove Shield 하드웨어 핀맵</span>
+<span class="board-switch-badge">⚡ 3.3V / 5V</span>
+</div>
+<div class="sec-actions">
+<button class="btn btn-secondary btn-sm" onclick="scanI2cBuses()">🔍 I2C 스캔</button>
+<button class="btn btn-secondary btn-sm" onclick="openWiringModal()">📋 배선 가이드</button>
+<button class="btn-focus-sec" id="focus_sec-board" onclick="focusOnlySection('sec-board')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-board" onclick="toggleSection('sec-board')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
 <div class="board-layout">
 <!-- 왼쪽 사이드 포트: SPI0, UART0, UART1, D16, D18, D20 -->
 <div class="board-side" id="boardSideLeft">
@@ -439,23 +699,28 @@ letter-spacing:0.5px;
 </div>
 </div>
 </div>
+</section>
 
 <!-- 2. 센서 선택 및 핀 세팅 그리드 -->
-<div class="section">
-<div class="section-title">
-<div>
-<span>📊</span> 실험 센서 선택 및 Grove 포트/연결 핀 세팅
+<section class="paper-section" id="sec-sensors" data-tone="mint">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-sensors')">
+<span class="stage-tag">STAGE 2</span>
+<span class="sec-name">📊 실험 센서 선택 & 포트 세팅</span>
 <span class="badge" id="selectedCountBadge">0개 활성</span>
 </div>
-<button class="btn btn-accent btn-sm" onclick="openAddSensorModal()">
-<span>➕</span> 새 센서 추가
-</button>
+<div class="sec-actions">
+<button class="btn btn-accent btn-sm" onclick="openAddSensorModal()">➕ 새 센서 추가</button>
+<button class="btn-focus-sec" id="focus_sec-sensors" onclick="focusOnlySection('sec-sensors')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-sensors" onclick="toggleSection('sec-sensors')">👁️ 숨기기</button>
 </div>
-
-<!-- 카테고리 필터 탭 & 추가 버튼 바 -->
+</div>
+<div class="paper-sec-body">
+<!-- 카테고리 필터 탭 -->
 <div class="sensor-action-bar">
 <div class="category-tabs" id="categoryTabs">
-<button class="tab-btn active" onclick="filterCategory('all')">전체 센서</button>
+<button class="tab-btn active" onclick="filterCategory('purchased')">★ 보유 기자재</button>
+<button class="tab-btn" onclick="filterCategory('all')">전체 센서</button>
 <button class="tab-btn" onclick="filterCategory('analog')">아날로그 (A0~A2)</button>
 <button class="tab-btn" onclick="filterCategory('digital')">디지털 (D16~D20)</button>
 <button class="tab-btn" onclick="filterCategory('i2c')">I2C (I2C0, I2C1)</button>
@@ -468,26 +733,57 @@ letter-spacing:0.5px;
 <!-- JS 렌더링 -->
 </div>
 </div>
+</section>
 
 <!-- 3. 실시간 실험 데이터 차트 -->
-<div class="section">
-<div class="card chart-card">
-<div class="chart-header">
-<div class="chart-title">📈 실시간 실험 데이터 그래프</div>
+<section class="paper-section" id="sec-chart" data-tone="butter">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-chart')">
+<span class="stage-tag">STAGE 3</span>
+<span class="sec-name">📈 실시간 모눈종이 실험 그래프</span>
+</div>
+<div class="sec-actions">
 <div class="chart-stats">
 <div>샘플: <span id="statSamples">0</span></div>
 <div>경과: <span id="statElapsed">00:00</span></div>
 </div>
+<button class="btn-focus-sec" id="focus_sec-chart" onclick="focusOnlySection('sec-chart')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-chart" onclick="toggleSection('sec-chart')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
+<div class="chart-tools">
+<button class="chart-tool-btn" id="btnNormChart" onclick="toggleNormalizeChart()" title="단위가 다른 여러 센서를 0~100% 스케일로 겹쳐 비교">📐 정규화 비교: OFF</button>
+<select class="port-select" id="chartMaxPts" onchange="setChartMaxPts(this.value)" title="그래프 표시 샘플 수">
+<option value="40" selected>최근 40점</option>
+<option value="80">최근 80점</option>
+<option value="150">최근 150점</option>
+</select>
+<button class="chart-tool-btn" onclick="exportChartPng()">📷 그래프 PNG 저장</button>
+<button class="btn btn-ai btn-sm" onclick="openAiAnalysis('live')" title="수집된 센서 데이터를 AI로 정밀 분석하여 실험보고서 자료 생성">🤖 AI 자료분석</button>
+<span style="font-size:0.71rem;color:var(--ink2);margin-left:auto">💡 그래프 위에 마우스를 올리면 정확한 수치를 볼 수 있어요</span>
 </div>
 <div class="chart-wrapper">
 <canvas id="chart"></canvas>
 </div>
+<!-- 실시간 과학 통계 요약 바 (최소 / 평균 / 최대 / 변화량) -->
+<div class="stats-strip" id="liveStatsBar"></div>
 </div>
-</div>
+</section>
 
 <!-- 4. 실험 데이터 환경세팅 & 수집 제어 컨트롤 바 -->
-<div class="section">
-<div class="card">
+<section class="paper-section" id="sec-controls" data-tone="peach">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-controls')">
+<span class="stage-tag">STAGE 4</span>
+<span class="sec-name">🕹️ 실험 수집 & 샘플링 컨트롤</span>
+</div>
+<div class="sec-actions">
+<button class="btn-focus-sec" id="focus_sec-controls" onclick="focusOnlySection('sec-controls')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-controls" onclick="toggleSection('sec-controls')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
 <div class="controls" style="flex-wrap:wrap;gap:12px;align-items:center">
 <button class="btn btn-start" id="btnStart" onclick="startCollect()">
 <span>▶</span> 실험 수집 시작
@@ -527,45 +823,224 @@ letter-spacing:0.5px;
 <button class="btn btn-secondary" onclick="clearChart()">
 <span>🔄</span> 차트 지우기
 </button>
+<button class="btn btn-ai" id="btnAiAnalyze" onclick="openAiAnalysis('live')">
+<span>🤖</span> AI 자료분석
+</button>
 </div>
+</div>
+</section>
+
+<!-- 5. 출력 장치 & 액추에이터 제어 패널 (구매 기자재 4종) -->
+<section class="paper-section" id="sec-actuators" data-tone="lav">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-actuators')">
+<span class="stage-tag">STAGE 5</span>
+<span class="sec-name">🎛️ 출력 장치 & 액추에이터 제어</span>
+<span class="badge">부저 · LED · 모터 · LCD</span>
+</div>
+<div class="sec-actions">
+<button class="btn btn-stop btn-sm" onclick="motorStopAll()">🚨 모터 전체 정지</button>
+<button class="btn-focus-sec" id="focus_sec-actuators" onclick="focusOnlySection('sec-actuators')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-actuators" onclick="toggleSection('sec-actuators')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
+<div class="act-grid">
+<!-- 1) 액티브 부저 (ONE005) -->
+<div class="act-card">
+<div class="act-head">
+<div>
+<div class="act-title">🔊 액티브 부저</div>
+<div class="act-model">ONE005</div>
+</div>
+<select class="port-select" id="actBuzzerPort" onchange="ctrlBuzzer({port:this.value})">
+<option value="D16">D16</option><option value="D17">D17</option><option value="D18">D18</option>
+<option value="D19" selected>D19</option><option value="D20">D20</option>
+</select>
+</div>
+<div class="act-row">
+<button class="btn btn-start btn-sm" onclick="ctrlBuzzer({on:true})">ON</button>
+<button class="btn btn-secondary btn-sm" onclick="ctrlBuzzer({on:false})">OFF</button>
+<button class="btn btn-accent btn-sm" onclick="ctrlBuzzer({beep_ms:150,repeat:1})">삐(1회)</button>
+<button class="btn btn-secondary btn-sm" onclick="ctrlBuzzer({beep_ms:120,repeat:3})">경보(3회)</button>
 </div>
 </div>
 
-<!-- 5. 데이터 파일 관리 (삭제 버튼 기능 개선) -->
-<div class="section">
-<div class="card">
-<div class="section-title" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+<!-- 2) 10mm Green LED (KE0146) -->
+<div class="act-card">
+<div class="act-head">
 <div>
-<span>💾</span> 실험 결과 CSV 파일 관리 및 다운로드
+<div class="act-title">💚 10mm 녹색 LED</div>
+<div class="act-model">KE0146 (PWM 밝기)</div>
 </div>
-<div style="display:flex;gap:8px">
-<button class="btn btn-secondary btn-sm" onclick="loadFiles()">
-<span>🔄</span> 새로고침
-</button>
-<button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:rgba(239,68,68,0.4)" onclick="deleteAllHistoryFiles()">
-<span>🗑️</span> 전체 삭제
-</button>
+<select class="port-select" id="actLedPort" onchange="ctrlLed({port:this.value})">
+<option value="D16">D16</option><option value="D17">D17</option><option value="D18">D18</option>
+<option value="D19">D19</option><option value="D20" selected>D20</option>
+</select>
+</div>
+<div class="act-row">
+<button class="btn btn-start btn-sm" onclick="ctrlLed({on:true})">켜기</button>
+<button class="btn btn-secondary btn-sm" onclick="ctrlLed({on:false})">끄기</button>
+<input type="range" class="act-slider" id="actLedBright" min="0" max="100" value="100" oninput="document.getElementById('actLedVal').textContent=this.value+'%'" onchange="ctrlLed({on:parseInt(this.value)>0,brightness:parseInt(this.value)})">
+<span id="actLedVal" style="font-size:0.78rem;color:#146c48;font-weight:800;min-width:34px">100%</span>
 </div>
 </div>
+
+<!-- 3) Maker Drive 듀얼 모터 드라이버 -->
+<div class="act-card">
+<div class="act-head">
+<div>
+<div class="act-title">⚙️ Maker Drive 모터</div>
+<div class="act-model">MAKER-DRIVE (M1 / M2)</div>
+</div>
+<span class="kit-tag">H-Bridge</span>
+</div>
+<div class="act-row">
+<span style="font-size:0.72rem;color:#2561b8;font-weight:900">M1</span>
+<select class="port-select" id="actMotorAPort" style="max-width:65px" onchange="ctrlMotor('a',parseInt(document.getElementById('actMotorASpd').value))">
+<option value="D16" selected>D16</option><option value="D18">D18</option><option value="D20">D20</option>
+</select>
+<input type="range" class="act-slider" id="actMotorASpd" min="-100" max="100" value="0" oninput="document.getElementById('actMotorAVal').textContent=this.value+'%'" onchange="ctrlMotor('a',parseInt(this.value))">
+<span id="actMotorAVal" style="font-size:0.75rem;font-weight:800;min-width:38px;text-align:right">0%</span>
+<button class="btn btn-secondary btn-sm" onclick="setMotorUI('a',0)">정지</button>
+</div>
+<div class="act-row">
+<span style="font-size:0.72rem;color:#b86512;font-weight:900">M2</span>
+<select class="port-select" id="actMotorBPort" style="max-width:65px" onchange="ctrlMotor('b',parseInt(document.getElementById('actMotorBSpd').value))">
+<option value="D16">D16</option><option value="D18">D18</option><option value="D20" selected>D20</option>
+</select>
+<input type="range" class="act-slider" id="actMotorBSpd" min="-100" max="100" value="0" oninput="document.getElementById('actMotorBVal').textContent=this.value+'%'" onchange="ctrlMotor('b',parseInt(this.value))">
+<span id="actMotorBVal" style="font-size:0.75rem;font-weight:800;min-width:38px;text-align:right">0%</span>
+<button class="btn btn-secondary btn-sm" onclick="setMotorUI('b',0)">정지</button>
+</div>
+</div>
+
+<!-- 4) ILI9341 2.4인치 TFT 컬러 LCD -->
+<div class="act-card">
+<div class="act-head">
+<div>
+<div class="act-title">🖥️ 2.4" TFT 컬러 LCD</div>
+<div class="act-model">ILI9341 [THL-CD13] SPI0+D20</div>
+</div>
+<span class="hw-pill sim" id="lcdReadyBadge">미초기화</span>
+</div>
+<div class="act-row">
+<button class="btn btn-accent btn-sm" onclick="ctrlLcd({action:'init'})">초기화</button>
+<button class="btn btn-secondary btn-sm" onclick="ctrlLcd({action:'network'})">IP표시</button>
+<button class="btn btn-secondary btn-sm" id="btnLcdAuto" onclick="toggleLcdAuto()">센서자동: OFF</button>
+<button class="btn btn-secondary btn-sm" onclick="ctrlLcd({action:'clear'})">지우기</button>
+</div>
+<div class="act-row">
+<input type="text" class="form-control" id="lcdTextInput" placeholder="영문/숫자 메시지 (예: TEMP OK 25C)" style="padding:5px 8px;font-size:0.78rem;flex:1">
+<button class="btn btn-start btn-sm" onclick="sendLcdMsg()">전송</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 6. v3.0 스마트 자동 제어 (IF-THEN 규칙 엔진) -->
+<section class="paper-section" id="sec-rules" data-tone="mint">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-rules')">
+<span class="stage-tag">STAGE 6</span>
+<span class="sec-name">🤖 스마트 자동 제어 (IF-THEN 규칙 엔진)</span>
+<span class="badge" id="ruleCountBadge">0개 활성</span>
+</div>
+<div class="sec-actions">
+<button class="btn btn-accent btn-sm" onclick="enableSmartFarmRules()">🌱 스마트팜 규칙 켜기</button>
+<button class="btn-focus-sec" id="focus_sec-rules" onclick="focusOnlySection('sec-rules')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-rules" onclick="toggleSection('sec-rules')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
+<div class="rule-form">
+<div>
+<label style="display:block;font-size:0.72rem;font-weight:800;margin-bottom:4px">IF 센서 조건</label>
+<select class="form-control" id="ruleSensorSel" style="padding:6px 8px;font-size:0.78rem"></select>
+</div>
+<div>
+<label style="display:block;font-size:0.72rem;font-weight:800;margin-bottom:4px">비교</label>
+<select class="form-control" id="ruleOpSel" style="padding:6px 8px;font-size:0.78rem">
+<option value=">">&gt; 초과</option>
+<option value=">=">&gt;= 이상</option>
+<option value="<">&lt; 미만</option>
+<option value="<=">&lt;= 이하</option>
+</select>
+</div>
+<div>
+<label style="display:block;font-size:0.72rem;font-weight:800;margin-bottom:4px">기준값</label>
+<input type="number" class="form-control" id="ruleThreshInput" value="75" step="0.5" style="padding:6px 8px;font-size:0.78rem">
+</div>
+<div>
+<label style="display:block;font-size:0.72rem;font-weight:800;margin-bottom:4px">THEN 실행 장치</label>
+<select class="form-control" id="ruleActionSel" style="padding:6px 8px;font-size:0.78rem">
+<option value="buzzer_beep">🔊 부저 경보 (2회)</option>
+<option value="buzzer_on">🔊 부저 계속 켜기</option>
+<option value="led_on">💚 10mm LED 켜기</option>
+<option value="motor_a_on">⚙️ 모터A (펌프) 70% 가동</option>
+<option value="motor_b_on">⚙️ 모터B 70% 가동</option>
+<option value="motor_stop">🚨 전체 모터 긴급 정지</option>
+<option value="lcd_alert">🖥️ TFT LCD 경고 표시</option>
+</select>
+</div>
+<div>
+<button class="btn btn-start btn-sm" onclick="addAutomationRule()" style="height:34px">➕ 규칙 추가</button>
+</div>
+</div>
+<div class="rule-list" id="ruleList"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+<span style="font-size:0.75rem;font-weight:900;color:var(--ink)">📜 실시간 자동 제어 이벤트 로그</span>
+<button class="btn btn-secondary btn-sm" onclick="clearRuleEvents()" style="padding:2px 8px;font-size:0.68rem">로그 비우기</button>
+</div>
+<div class="rule-log" id="ruleEventLog">
+<div class="rule-log-row" style="color:var(--ink2)">아직 발동된 자동화 이벤트가 없습니다. 규칙을 켜고 실험 측정을 시작해보세요!</div>
+</div>
+</div>
+</section>
+
+<!-- 7. 데이터 파일 관리 -->
+<section class="paper-section" id="sec-files" data-tone="kraft">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-files')">
+<span class="stage-tag">STAGE 7</span>
+<span class="sec-name">💾 실험 결과 CSV 파일 관리 & 다운로드</span>
+</div>
+<div class="sec-actions">
+<button class="btn btn-secondary btn-sm" onclick="loadFiles()">🔄 새로고침</button>
+<button class="btn btn-secondary btn-sm" style="color:#b83842" onclick="deleteAllHistoryFiles()">🗑️ 전체 삭제</button>
+<button class="btn-focus-sec" id="focus_sec-files" onclick="focusOnlySection('sec-files')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-files" onclick="toggleSection('sec-files')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
 <div class="file-list" id="fileList">
-<div style="color:var(--text2);text-align:center;padding:20px;font-size:0.85rem">
+<div style="color:var(--ink2);text-align:center;padding:20px;font-size:0.85rem">
 저장된 데이터 파일이 없습니다.
 </div>
 </div>
 </div>
-</div>
+</section>
 
-<!-- 6. Pico 파일 탐색기 & 웹 에디터 (IDE 기능) -->
-<div class="section">
-<div class="section-title">
-<span>📁</span> Raspberry Pi Pico 파일 탐색기 & 텍스트 편집기
-<span class="badge" style="color:var(--green)">실시간 피코 플래시 연동</span>
+<!-- 8. Pico 파일 탐색기 & 웹 에디터 (IDE 기능) -->
+<section class="paper-section" id="sec-ide" data-tone="sky">
+<div class="paper-sec-bar">
+<div class="sec-title-wrap" onclick="toggleSection('sec-ide')">
+<span class="stage-tag">STAGE 8</span>
+<span class="sec-name">📁 Pico 파일 탐색기 & 코드 에디터</span>
+<span class="badge">실시간 플래시 연동</span>
 </div>
+<div class="sec-actions">
+<button class="btn-focus-sec" id="focus_sec-ide" onclick="focusOnlySection('sec-ide')" title="이 항목만 집중해서 보기">🎯 집중</button>
+<button class="btn-toggle-sec" id="btn_sec-ide" onclick="toggleSection('sec-ide')">👁️ 숨기기</button>
+</div>
+</div>
+<div class="paper-sec-body">
 <div class="ide-container">
 <!-- 파일 트리 사이드바 -->
 <div class="ide-sidebar">
 <div class="ide-sidebar-header">
-<span style="font-size:0.8rem;font-weight:700">파일 목록</span>
+<span style="font-size:0.8rem;font-weight:800">파일 목록</span>
 <button class="btn btn-secondary btn-sm" onclick="loadFsTree(currentFsDir)">새로고침</button>
 </div>
 <div class="ide-path-bar" id="ideCurrentPath">/</div>
@@ -594,6 +1069,7 @@ letter-spacing:0.5px;
 </div>
 </div>
 </div>
+</section>
 
 </div>
 
@@ -687,51 +1163,169 @@ letter-spacing:0.5px;
 </div>
 </div>
 
+<!-- 배선 가이드 모달 -->
+<div class="modal-overlay" id="wiringGuideModal">
+<div class="modal" style="max-width:680px">
+<div class="modal-header">
+<div class="modal-title"><span>📋</span> 구매 기자재 Grove Shield 권장 배선 가이드</div>
+<button class="modal-close" onclick="closeWiringModal()">&times;</button>
+</div>
+<p style="font-size:0.76rem;color:var(--text2);margin-bottom:8px">
+Grove 4핀→점퍼 변환 케이블(110990028)을 사용하여 아래 포트에 연결하세요. I2C 센서(BH1750, BMP280, VL53L0X)는 주소가 달라 한 버스(I2C0/I2C1)에 병렬 연결도 가능합니다.
+</p>
+<table class="wiring-table">
+<thead><tr><th>기자재명 (모델)</th><th>권장 포트</th><th>핀 / 주소</th><th>전원 참고</th></tr></thead>
+<tbody>
+<tr><td>Crowtail 방수온도계 (CT0049OTS)</td><td><b>D18</b></td><td>GP18 (1-Wire)</td><td>3.3V / 5V</td></tr>
+<tr><td>Crowtail pH 센서 (CRT14016P)</td><td><b>A0</b></td><td>GP26 (ADC0)</td><td>5V 권장 (분압 주의)</td></tr>
+<tr><td>수질측정 TDS (SZH-TSM002)</td><td><b>A1</b></td><td>GP27 (ADC1)</td><td>3.3V ~ 5V (출력 0~2.3V)</td></tr>
+<tr><td>심박 센서 (SZH-SSBH-035)</td><td><b>A2</b></td><td>GP28 (ADC2)</td><td>3.3V 권장</td></tr>
+<tr><td>수위(물높이) 감지 센서 (WATER-LVL-A)</td><td><b>A2</b></td><td>GP28 (ADC2)</td><td>3.3V (건조0%/만수100% 2점 보정)</td></tr>
+<tr><td>토양 수분 센서 (MOIST-SEN-A)</td><td><b>A1</b></td><td>GP27 (ADC1)</td><td>3.3V (저항식/정전식 자동 반전 보정)</td></tr>
+<tr><td>BH1750 광센서 (SEN060138)</td><td><b>I2C0</b></td><td>GP8/9 (0x23/0x5C)</td><td>3.3V</td></tr>
+<tr><td>BMP280 대기압·고도 (TYE-BMP29)</td><td><b>I2C0</b></td><td>GP8/9 (0x76/0x77)</td><td>3.3V</td></tr>
+<tr><td>VL53L0X TOF 거리 (215921/Grove)</td><td><b>I2C1</b></td><td>GP6/7 (0x29)</td><td>3.3V</td></tr>
+<tr><td>버튼 스위치 모듈 (ELB060676)</td><td><b>D16</b></td><td>GP16 (디지털 입력)</td><td>3.3V</td></tr>
+<tr><td>포토 인터럽터 (SEN030111)</td><td><b>D17</b></td><td>GP17 (IRQ 카운터)</td><td>3.3V / 5V</td></tr>
+<tr><td>액티브 부저 (ONE005)</td><td><b>D19</b></td><td>GP19 (디지털 출력)</td><td>3.3V / 5V</td></tr>
+<tr><td>10mm 녹색 LED (KE0146)</td><td><b>D20</b></td><td>GP20 (PWM 밝기)</td><td>3.3V</td></tr>
+<tr><td>Maker Drive 모터 (MAKER-DRIVE)</td><td><b>D16 / D20</b></td><td>M1:16,17 / M2:20,21</td><td>모터 별도전원 권장</td></tr>
+<tr><td>ILI9341 2.4" LCD (THL-CD13)</td><td><b>SPI0 + D20</b></td><td>SCK18 MOSI19 MISO16 CS17 DC20 RST21</td><td>VCC 3.3V/5V, LED 3.3V</td></tr>
+</tbody>
+</table>
+<div style="display:flex;justify-content:flex-end;margin-top:14px">
+<button class="btn btn-accent btn-sm" onclick="closeWiringModal()">닫기</button>
+</div>
+</div>
+</div>
+
+<!-- v3.1 AI 과학실험 자료분석 & 보고서 모달 -->
+<div class="modal-overlay" id="aiAnalysisModal">
+<div class="modal ai-modal">
+<div class="modal-header">
+<div class="modal-title"><span>🤖</span> AI 과학실험 자료분석 &amp; 보고서 도우미</div>
+<button class="modal-close" onclick="closeAiModal()">&times;</button>
+</div>
+
+<div class="ai-meta-bar">
+<div>
+<div style="font-size:0.82rem;font-weight:900" id="aiSourceLabel">📊 분석 대상: 현재 실험 측정 세션</div>
+<div style="font-size:0.71rem;color:var(--ink2)" id="aiSourceSub">오프라인 자체 AI 과학 분석 엔진 (인터넷 없이 Pico 2W 단독 모드 완벽 동작)</div>
+</div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+<input type="text" class="form-control" id="aiExpTitle" placeholder="실험 제목 입력 (예: 토양 수분과 자동 관수)" style="width:230px;padding:5px 9px;font-size:0.76rem" oninput="refreshAiReportText()">
+<button class="btn btn-secondary btn-sm" onclick="rerunAiAnalysis()">🔄 다시 분석</button>
+</div>
+</div>
+
+<div class="ai-summary-grid" id="aiKpiGrid"></div>
+
+<div class="ai-section-title">🔬 센서 특성 기반 정밀 분석 · 추세 회귀 · 이상치 탐지</div>
+<div id="aiSensorCards"></div>
+
+<div id="aiCorrSection" style="display:none">
+<div class="ai-section-title">🔗 다중 센서 간 상관관계 분석 (Pearson r)</div>
+<div class="ai-corr-box" id="aiCorrBox"></div>
+</div>
+
+<div class="ai-section-title">📝 실험보고서 참고·첨부용 분석 자료 (자유 편집 가능)</div>
+<textarea class="ai-report-textarea" id="aiReportText"></textarea>
+
+<div class="ai-actions-bar">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-start btn-sm" onclick="copyAiReport()">📋 보고서 텍스트 복사</button>
+<button class="btn btn-accent btn-sm" onclick="downloadAiReportMd()">📄 마크다운(.md) 저장</button>
+<button class="btn btn-secondary btn-sm" onclick="printAiReport()">🖨️ 보고서 인쇄 / PDF</button>
+</div>
+<button class="btn btn-secondary btn-sm" onclick="closeAiModal()">닫기</button>
+</div>
+
+<!-- 선택 확장: 인터넷 연결 시 Gemini LLM 심화 고찰 -->
+<div class="ai-gemini-box">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+<strong>✨ (선택) 온라인 Gemini AI 심화 고찰 생성</strong>
+<span style="font-size:0.7rem;color:var(--ink2)">교실 공유기(STA) 등 인터넷 연결 시 API 키로 심화 탐구 문장을 추가 생성할 수 있습니다</span>
+</div>
+<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+<input type="password" class="form-control" id="geminiApiKeyInput" placeholder="Gemini API Key 입력 (브라우저 로컬에만 저장)" style="flex:1;min-width:200px;padding:5px 9px;font-size:0.75rem">
+<button class="btn btn-ai btn-sm" id="btnGeminiDeep" onclick="runGeminiDeepAnalysis()">✨ Gemini 심화 고찰 추가</button>
+</div>
+</div>
+</div>
+</div>
+
 <!-- 토스트 메시지 -->
 <div class="toast" id="toast"></div>
 
 <script>
 const ICONS={
 sun:'☀️',gauge:'🎛️',volume:'🔊',flame:'🔥',ruler:'📏',
-'droplet-temp':'🌡️',droplet:'💧','thermometer-water':'🌊',
-magnet:'🧲',cloud:'☁️',wind:'🍃',activity:'⚡',thermometer:'🌡️'
+'droplet-temp':'💧',droplet:'🧪','thermometer-water':'🌊',
+magnet:'🧲',cloud:'☁️',wind:'🍃',activity:'⚡',thermometer:'🌡️',
+heart:'💓',mountain:'⛰️',button:'🔵',gate:'🚦',
+waves:'🌊',sprout:'🌱'
 };
 
-const COLOR_PALETTE=['#00d2ff','#00e676','#ffab40','#ff5252','#7a5cff','#e040fb','#ffd600','#1de9b6'];
+const COLOR_PALETTE=['#3b7dd8','#2e9e6f','#e08135','#d9535f','#8364c9','#c45fb8','#2a9aa8','#c49a2c'];
 
 let sensorsConfigData={sensors:[],grove_ports:{}};
-let currentCategory='all';
+let currentCategory='purchased';
 let collecting=false;
 let pollTimer=null;
 let dataCount=0;
 let startTime=0;
+let lcdAutoEnabled=false;
 
 // IDE 파일 탐색기 상태
 let currentFsDir='/';
 let currentEditingPath=null;
 
-// ── 실시간 캔버스 차트 ──
+// v3.1 전체 실험 세션 데이터 버퍼 (AI 자료분석용, 최대 2000샘플)
+let sessionLog={source:'실시간 측정 세션',interval:1.0,times:[],series:{}};
+let lastAiAnalysis=null;
+let lastAiDataset=null;
+
+// ── 실시간 캔버스 차트 v3.0 (정규화 멀티스케일 · 호버 크로스헤어 · PNG 저장) ──
 class SciChart{
 constructor(canvas){
 this.canvas=canvas;this.ctx=canvas.getContext('2d');
-this.datasets={};this.maxPts=40;
+this.datasets={};this.maxPts=40;this.normalized=false;this.hoverIdx=-1;
 this.resize();
 window.addEventListener('resize',()=>this.resize());
+this.canvas.addEventListener('mousemove',(e)=>{
+const r=this.canvas.getBoundingClientRect();
+const mx=e.clientX-r.left;
+const p={l:54,r:20};
+const pw=this.w-p.l-p.r;
+if(mx>=p.l&&mx<=this.w-p.r&&pw>0){
+this.hoverIdx=Math.round(((mx-p.l)/pw)*(this.maxPts-1));
+this.draw();
+}
+});
+this.canvas.addEventListener('mouseleave',()=>{this.hoverIdx=-1;this.draw();});
 }
 resize(){
 const r=this.canvas.getBoundingClientRect();
 const dpr=window.devicePixelRatio||1;
 this.canvas.width=r.width*dpr;this.canvas.height=r.height*dpr;
-this.ctx.scale(dpr,dpr);
+this.ctx.setTransform(dpr,0,0,dpr,0,0);
 this.w=r.width;this.h=r.height;
 this.draw();
 }
-addDS(id,label){
+addDS(id,label,unit=''){
 const idx=Object.keys(this.datasets).length;
-this.datasets[id]={label,color:COLOR_PALETTE[idx%COLOR_PALETTE.length],data:[]};
+this.datasets[id]={label,unit,color:COLOR_PALETTE[idx%COLOR_PALETTE.length],data:[]};
 }
 removeDS(id){delete this.datasets[id];this.draw()}
 clearAll(){for(let k in this.datasets)this.datasets[k].data=[];this.draw()}
+setMaxPts(n){
+this.maxPts=Math.max(20,Math.min(300,parseInt(n)||40));
+for(let k in this.datasets){
+const d=this.datasets[k].data;
+if(d.length>this.maxPts)this.datasets[k].data=d.slice(-this.maxPts);
+}
+this.draw();
+}
 push(id,val){
 if(!this.datasets[id])return;
 const d=this.datasets[id].data;
@@ -741,11 +1335,11 @@ if(d.length>this.maxPts)d.shift();
 draw(){
 const ctx=this.ctx,w=this.w,h=this.h;
 ctx.clearRect(0,0,w,h);
-const p={t:25,r:20,b:30,l:50};
+const p={t:28,r:20,b:30,l:54};
 const pw=w-p.l-p.r,ph=h-p.t-p.b;
 if(pw<=0||ph<=0)return;
 
-ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+ctx.strokeStyle='rgba(155,136,108,0.25)';ctx.lineWidth=1;
 for(let i=0;i<=4;i++){
 const y=p.t+ph*i/4;
 ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
@@ -757,43 +1351,97 @@ const d=this.datasets[id].data;
 if(d.length>0)hasData=true;
 for(let v of d){if(v<mn)mn=v;if(v>mx)mx=v}
 }
-if(!hasData||mn===mx){mn=0;mx=100}else{const pad=(mx-mn)*0.1||5;mn-=pad;mx+=pad}
+if(this.normalized){mn=0;mx=100;}
+else if(!hasData||mn===mx){mn=0;mx=100}
+else{const pad=(mx-mn)*0.1||5;mn-=pad;mx+=pad}
 
-ctx.fillStyle='#8f94ba';ctx.font='10px sans-serif';ctx.textAlign='right';
+ctx.fillStyle='#6f6157';ctx.font='700 10px sans-serif';ctx.textAlign='right';
 for(let i=0;i<=4;i++){
 const y=p.t+ph*i/4;
 const val=mx-(mx-mn)*i/4;
-ctx.fillText(val.toFixed(1),p.l-8,y+3);
+ctx.fillText(this.normalized?(val.toFixed(0)+'%'):val.toFixed(1),p.l-8,y+3);
 }
 
 for(let id in this.datasets){
 const ds=this.datasets[id];
 if(ds.data.length<2)continue;
-ctx.strokeStyle=ds.color;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';
+let dMin=mn,dMax=mx;
+if(this.normalized){
+dMin=Math.min(...ds.data);dMax=Math.max(...ds.data);
+if(dMax-dMin<0.0001){dMin-=1;dMax+=1;}
+}
+ctx.strokeStyle=ds.color;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';
 ctx.beginPath();
 for(let i=0;i<ds.data.length;i++){
 const x=p.l+pw*i/(this.maxPts-1);
-const y=p.t+ph-(ds.data[i]-mn)/(mx-mn)*ph;
+const ratio=this.normalized?((ds.data[i]-dMin)/(dMax-dMin)):((ds.data[i]-mn)/(mx-mn));
+const y=p.t+ph-ratio*ph;
 i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
 }
 ctx.stroke();
 }
 
+// 호버 크로스헤어 & 툴팁
+if(this.hoverIdx>=0&&hasData){
+const hx=p.l+pw*this.hoverIdx/(this.maxPts-1);
+ctx.save();
+ctx.strokeStyle='rgba(59,48,42,0.45)';ctx.setLineDash([4,3]);ctx.lineWidth=1.2;
+ctx.beginPath();ctx.moveTo(hx,p.t);ctx.lineTo(hx,p.t+ph);ctx.stroke();
+ctx.setLineDash([]);
+const lines=[];
+for(let id in this.datasets){
+const ds=this.datasets[id];
+if(this.hoverIdx<ds.data.length){
+lines.push({color:ds.color,text:`${ds.label}: ${Number(ds.data[this.hoverIdx]).toFixed(2)} ${ds.unit||''}`});
+}
+}
+if(lines.length>0){
+ctx.font='800 11px sans-serif';
+const tw=Math.max(...lines.map(l=>ctx.measureText(l.text).width))+26;
+const th=lines.length*17+12;
+const bx=(hx+12+tw<w-p.r)?(hx+12):(hx-12-tw);
+const by=p.t+6;
+ctx.fillStyle='#fffdf7';ctx.strokeStyle='#3b302a';ctx.lineWidth=2;
+ctx.fillRect(bx,by,tw,th);ctx.strokeRect(bx,by,tw,th);
+lines.forEach((l,idx)=>{
+ctx.fillStyle=l.color;ctx.fillRect(bx+7,by+8+idx*17,8,8);
+ctx.fillStyle='#3b302a';ctx.textAlign='left';
+ctx.fillText(l.text,bx+20,by+16+idx*17);
+});
+}
+ctx.restore();
+}
+
 let lx=p.l+5;
-ctx.font='11px sans-serif';
+ctx.font='800 11px sans-serif';
 for(let id in this.datasets){
 const ds=this.datasets[id];
 ctx.fillStyle=ds.color;ctx.fillRect(lx,7,10,10);
-ctx.fillStyle='#eef0f8';ctx.textAlign='left';
+ctx.fillStyle='#3b302a';ctx.textAlign='left';
 ctx.fillText(ds.label,lx+14,16);
 lx+=ctx.measureText(ds.label).width+24;
+if(lx>w-80)break;
 }
+}
+exportPNG(){
+const tmp=document.createElement('canvas');
+tmp.width=this.canvas.width;tmp.height=this.canvas.height;
+const tctx=tmp.getContext('2d');
+tctx.fillStyle='#fffdf7';tctx.fillRect(0,0,tmp.width,tmp.height);
+tctx.drawImage(this.canvas,0,0);
+const a=document.createElement('a');
+const ts=new Date().toISOString().replace(/[:.T-]/g,'').slice(0,14);
+a.download=`howlab_chart_${ts}.png`;
+a.href=tmp.toDataURL('image/png');
+a.click();
 }
 }
 const chart=new SciChart(document.getElementById('chart'));
 
 // ── 가상 백엔드 시뮬레이터 (Mock Backend for GitHub Pages & Offline) ──
-const isPicoHardware = (window.location.hostname === '192.168.4.1');
+// 단독 AP(192.168.4.1) 및 ipTIME 공유기 STA(192.168.0.x 등) 실물 피코 접속 모두 자동 인식
+const _hn = window.location.hostname || '';
+const isPicoHardware = (window.location.protocol !== 'file:' && !_hn.includes('github.io') && _hn !== '');
 let isDemoMode = !isPicoHardware;
 
 function setDemoMode(active){
@@ -808,20 +1456,22 @@ collectInterval: 1.0,
 collectDecimals: -1,
 tick: 0,
 sensors: [
-{id:'pico_temp',name:'피코 내부 온도',category:'analog',port:'ADC4',port_label:'내장(ADC4)',unit:'℃',icon:'thermometer',range:'-20~80℃',selected:true,default_decimals:1},
-{id:'cds',name:'CdS 조도 센서',category:'analog',port:'A0',port_label:'A0',unit:'%',icon:'sun',range:'0~100%',selected:true,available_ports:['A0','A1','A2'],default_decimals:1},
-{id:'temp_res',name:'서미스터 온도 센서',category:'analog',port:'A1',port_label:'A1',unit:'℃',icon:'droplet-temp',range:'-10~60℃',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
-{id:'sound',name:'사운드 음량 센서',category:'analog',port:'A2',port_label:'A2',unit:'dB',icon:'volume',range:'30~100dB',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
-{id:'moisture',name:'토양 수분 센서',category:'analog',port:'A0',port_label:'A0',unit:'%',icon:'droplet',range:'0~100%',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
-{id:'gas',name:'가스(MQ) 센서',category:'analog',port:'A1',port_label:'A1',unit:'ppm',icon:'cloud',range:'10~1000ppm',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
-{id:'water_level',name:'수위 측정 센서',category:'analog',port:'A2',port_label:'A2',unit:'mm',icon:'thermometer-water',range:'0~40mm',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
-{id:'potentiometer',name:'슬라이드 가변저항',category:'analog',port:'A0',port_label:'A0',unit:'%',icon:'gauge',range:'0~100%',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
-{id:'dht11_temp',name:'DHT11 온도',category:'digital',port:'D18',port_label:'D18',unit:'℃',icon:'thermometer',range:'0~50℃',selected:true,available_ports:['D16','D17','D18','D19','D20'],default_decimals:1},
-{id:'dht11_hum',name:'DHT11 습도',category:'digital',port:'D18',port_label:'D18',unit:'%',icon:'droplet',range:'20~90%',selected:true,available_ports:['D16','D17','D18','D19','D20'],default_decimals:1},
-{id:'ultrasonic',name:'초음파 거리 센서',category:'digital',port:'D16',port_label:'D16',unit:'cm',icon:'ruler',range:'2~400cm',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:1},
-{id:'pir',name:'PIR 인체감지 센서',category:'digital',port:'D17',port_label:'D17',unit:'',icon:'activity',range:'0 또는 1',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:0},
-{id:'flame',name:'불꽃 감지 센서',category:'digital',port:'D20',port_label:'D20',unit:'',icon:'flame',range:'0 또는 1',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:0},
-{id:'ds18b20',name:'DS18B20 방수 수온계',category:'digital',port:'D19',port_label:'D19',unit:'℃',icon:'thermometer-water',range:'-55~125℃',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:2}
+{id:'ds18b20',name:'Crowtail 방수온도계(DS18B20)',category:'digital',purchased:true,model:'CT0049OTS',port:'D18',port_label:'D18',unit:'°C',icon:'thermometer-water',range:'-55~125°C',selected:true,available_ports:['D16','D17','D18','D19','D20'],default_decimals:2},
+{id:'ph_sensor',name:'Crowtail pH 산성도 센서',category:'analog',purchased:true,model:'CRT14016P',port:'A0',port_label:'A0',unit:'pH',icon:'droplet',range:'0~14 pH',selected:true,available_ports:['A0','A1','A2'],default_decimals:2},
+{id:'tds_water',name:'수질측정 TDS 센서',category:'analog',purchased:true,model:'SZH-TSM002',port:'A1',port_label:'A1',unit:'ppm',icon:'droplet-temp',range:'0~1000 ppm',selected:false,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'pulse_bpm',name:'심박(Pulse) 측정 센서',category:'analog',purchased:true,model:'SZH-SSBH-035',port:'A2',port_label:'A2',unit:'BPM',icon:'heart',range:'40~200 BPM',selected:false,available_ports:['A0','A1','A2'],default_decimals:0},
+{id:'water_level',name:'수위(물높이) 감지 센서',category:'analog',purchased:true,model:'WATER-LVL-A',port:'A2',port_label:'A2',unit:'%',icon:'waves',range:'0~100 %',selected:true,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'soil_moisture',name:'토양 수분 센서',category:'analog',purchased:true,model:'MOIST-SEN-A',port:'A1',port_label:'A1',unit:'%',icon:'sprout',range:'0~100 %',selected:true,available_ports:['A0','A1','A2'],default_decimals:1},
+{id:'bh1750_lux',name:'BH1750 디지털 광센서',category:'i2c',purchased:true,model:'SEN060138',port:'I2C0',port_label:'I2C0',unit:'lux',icon:'sun',range:'1~65535 lux',selected:true,available_ports:['I2C0','I2C1'],default_decimals:1},
+{id:'bme_pressure',name:'BMP280 대기압 센서',category:'i2c',purchased:true,model:'TYE-BMP29',port:'I2C0',port_label:'I2C0',unit:'hPa',icon:'cloud',range:'300~1100 hPa',selected:false,available_ports:['I2C0','I2C1'],default_decimals:2},
+{id:'bmp_altitude',name:'BMP280 상대 고도계',category:'i2c',purchased:true,model:'TYE-BMP29',port:'I2C0',port_label:'I2C0',unit:'m',icon:'mountain',range:'-500~9000 m',selected:false,available_ports:['I2C0','I2C1'],default_decimals:2},
+{id:'bmp_temp',name:'BMP280 대기 온도',category:'i2c',purchased:true,model:'TYE-BMP29',port:'I2C0',port_label:'I2C0',unit:'°C',icon:'thermometer',range:'-40~85°C',selected:false,available_ports:['I2C0','I2C1'],default_decimals:2},
+{id:'vl53l0x_tof',name:'VL53L0X TOF 레이저 거리',category:'i2c',purchased:true,model:'215921 / 101020532',port:'I2C1',port_label:'I2C1',unit:'mm',icon:'ruler',range:'30~2000 mm',selected:true,available_ports:['I2C0','I2C1'],default_decimals:0},
+{id:'button_sw',name:'버튼 스위치 모듈 (파랑)',category:'digital',purchased:true,model:'ELB060676',port:'D16',port_label:'D16',unit:'state',icon:'button',range:'0 / 1',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:0},
+{id:'photo_interrupter',name:'포토 인터럽터 (통과횟수)',category:'digital',purchased:true,model:'SEN030111',port:'D17',port_label:'D17',unit:'회',icon:'gate',range:'0~99999 회',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:0},
+{id:'temp_internal',name:'Pico 내장 온도센서',category:'internal',purchased:true,model:'RP2350 내장',port:'INT_TEMP',port_label:'내장온도',unit:'°C',icon:'thermometer',range:'-40~85°C',selected:false,available_ports:['INT_TEMP'],default_decimals:2},
+{id:'cds',name:'CdS 조도 센서',category:'analog',port:'A0',port_label:'A0',unit:'%',icon:'sun',range:'0~100%',selected:false,available_ports:['A0','A1','A2'],default_decimals:2},
+{id:'ultrasonic',name:'초음파 거리센서',category:'digital',port:'D16',port_label:'D16',unit:'cm',icon:'ruler',range:'2~400cm',selected:false,available_ports:['D16','D17','D18','D19','D20'],default_decimals:2}
 ],
 grove_ports: {
 'SPI0':{name:'SPI0',pins:'GP19/GP16/GP18',desc:'SPI 통신 포트',type:'spi'},
@@ -842,6 +1492,11 @@ files: [
 {name:'20260924_210015.csv',size_str:'2.4 KB',lines:35},
 {name:'20260924_221530.csv',size_str:'4.1 KB',lines:60}
 ],
+rules: [
+{id:'rule_water_high',name:'만수/침수 경보 (수위 > 80%)',sensor_id:'water_level',op:'>',threshold:80,action:'buzzer_beep',action_val:2,auto_revert:false,cooldown_s:4,enabled:true,active:false},
+{id:'rule_soil_dry',name:'자동 관수 펌프 (토양수분 < 30%)',sensor_id:'soil_moisture',op:'<',threshold:30,action:'motor_a_on',action_val:70,auto_revert:true,cooldown_s:3,enabled:true,active:false}
+],
+ruleEvents: [],
 fs: {
 '/': [
 {name:'main.py',is_dir:false,size_str:'4.1 KB',path:'/main.py'},
@@ -862,7 +1517,7 @@ fs: {
 },
 fileContents: {
 '/main.py': `# main.py - 하우랩교습소 피코2W 과학실험 센서 플랫폼 엔트리포인트\nimport asyncio\nimport network\nfrom machine import Pin\nfrom secrets import secrets\nfrom sensor_manager import SensorManager\nfrom data_logger import DataLogger\nfrom web_server import WebServer\n\nled = Pin('LED', Pin.OUT)\n\nasync def heartbeat():\n    while True:\n        led.toggle()\n        await asyncio.sleep(1.0)\n\nasync def main():\n    ap = network.WLAN(network.AP_IF)\n    ap.active(True)\n    ap.config(ssid=secrets['ssid'], password=secrets['pw'])\n    sm = SensorManager()\n    dl = DataLogger()\n    server = WebServer(sm, dl)\n    asyncio.create_task(heartbeat())\n    print("Server running on http://192.168.4.1/")\n    await server.start(host='0.0.0.0', port=80)\n\nif __name__ == '__main__':\n    asyncio.run(main())`,
-'/secrets.py': `secrets = {\n    'ssid': 'howlab_pico2',\n    'pw': '12345678',\n    'ip': '192.168.4.1',\n    'netmask': '255.255.255.0',\n    'gateway': '192.168.4.1',\n    'dns': '8.8.8.8'\n}`,
+'/secrets.py': `secrets = {\n    'mode': 'ap',\n    'ssid': 'howlab_mbl_ap001',\n    'pw': 'asdfqwer11!!',\n    'ip': '192.168.4.1',\n    'netmask': '255.255.255.0',\n    'gateway': '192.168.4.1',\n    'dns': '8.8.8.8',\n    'sta_ssid': 'howlab_mbl',\n    'sta_pw': 'asdfqwer11!!',\n    'sta_static_ip': '',\n    'sta_netmask': '255.255.255.0',\n    'sta_gateway': '192.168.0.1'\n}`,
 '/data/20260924_210015.csv': `timestamp,pico_temp,cds,dht11_temp,dht11_hum\n2026-09-24 21:00:15,24.8,62.4,25.1,53.2\n2026-09-24 21:00:16,24.9,63.1,25.1,53.0\n2026-09-24 21:00:17,24.8,62.8,25.2,53.3\n2026-09-24 21:00:18,24.9,63.5,25.2,53.1\n2026-09-24 21:00:19,25.0,64.0,25.2,53.4`
 }
 };
@@ -931,27 +1586,85 @@ if(path==='/api/data/live'){
 mockState.tick++;
 const t=mockState.tick;
 const data={};
+const hw_live={};
 mockState.sensors.forEach(s=>{
 if(!s.selected)return;
 let val=0;
-if(s.id==='pico_temp')val=24.5+Math.sin(t*0.1)*0.8+(Math.random()*0.2-0.1);
-else if(s.id==='cds')val=55.0+Math.sin(t*0.15)*20.0+(Math.random()*2.0-1.0);
-else if(s.id==='temp_res')val=23.0+Math.sin(t*0.08)*1.5+(Math.random()*0.2);
-else if(s.id==='sound')val=42.0+(Math.random()>0.8?25.0:0)+(Math.random()*6.0);
-else if(s.id==='moisture')val=48.0+Math.sin(t*0.05)*5.0;
-else if(s.id==='gas')val=25.0+Math.sin(t*0.2)*8.0;
-else if(s.id==='water_level')val=28.0+Math.sin(t*0.1)*4.0;
-else if(s.id==='potentiometer')val=50.0+Math.sin(t*0.25)*45.0;
-else if(s.id==='dht11_temp')val=25.2+Math.sin(t*0.09)*0.6;
-else if(s.id==='dht11_hum')val=54.0+Math.sin(t*0.12)*4.0;
-else if(s.id==='ultrasonic')val=20.0+Math.sin(t*0.3)*12.0+(Math.random()*1.0);
-else if(s.id==='pir')val=(Math.sin(t*0.4)>0.5)?1:0;
-else if(s.id==='flame')val=0;
-else if(s.id==='ds18b20')val=22.8+Math.sin(t*0.05)*0.4;
+if(s.id==='temp_internal')val=24.5+Math.sin(t*0.1)*0.8;
+else if(s.id==='ds18b20')val=22.4+Math.sin(t*0.07)*0.5;
+else if(s.id==='ph_sensor')val=7.02+Math.sin(t*0.12)*0.25;
+else if(s.id==='tds_water')val=182.0+Math.sin(t*0.1)*24.0;
+else if(s.id==='pulse_bpm')val=74+Math.round(Math.sin(t*0.2)*5);
+else if(s.id==='water_level')val=52.0+36.0*Math.sin(t*0.25);
+else if(s.id==='soil_moisture')val=46.0+26.0*Math.cos(t*0.2);
+else if(s.id==='bh1750_lux')val=420.0+Math.sin(t*0.15)*180.0;
+else if(s.id==='bme_pressure')val=1013.2+Math.sin(t*0.05)*1.2;
+else if(s.id==='bmp_altitude')val=42.0+Math.sin(t*0.05)*0.8;
+else if(s.id==='bmp_temp')val=23.6+Math.sin(t*0.08)*0.4;
+else if(s.id==='vl53l0x_tof')val=245+Math.round(Math.sin(t*0.25)*95);
+else if(s.id==='button_sw')val=(t%5===0)?1:0;
+else if(s.id==='photo_interrupter')val=Math.floor(t/2);
+else if(s.id==='cds')val=55.0+Math.sin(t*0.15)*20.0;
+else if(s.id==='ultrasonic')val=20.0+Math.sin(t*0.3)*12.0;
 else val=50.0+(Math.random()*20.0-10.0);
 data[s.id]=parseFloat(val.toFixed(2));
+hw_live[s.id]=false;
 });
-return {ok:true,data};
+// 데모 모드 IF-THEN 규칙 실시간 평가
+mockState.rules.forEach(r=>{
+if(!r.enabled||!(r.sensor_id in data))return;
+const v=data[r.sensor_id],th=Number(r.threshold);
+const hit=(r.op==='>'&&v>th)||(r.op==='>='&&v>=th)||(r.op==='<'&&v<th)||(r.op==='<='&&v<=th);
+if(hit&&!r.active){
+r.active=true;
+mockState.ruleEvents.unshift({rule_id:r.id,name:r.name,sensor_id:r.sensor_id,value:v,msg:'[데모] 발동: '+r.action,uptime_s:t});
+if(mockState.ruleEvents.length>12)mockState.ruleEvents.pop();
+}else if(!hit&&r.active){
+r.active=false;
+if(r.auto_revert){
+mockState.ruleEvents.unshift({rule_id:r.id,name:r.name,sensor_id:r.sensor_id,value:v,msg:'[데모] 해제: 자동복귀',uptime_s:t});
+if(mockState.ruleEvents.length>12)mockState.ruleEvents.pop();
+}
+}
+});
+return {ok:true,data,hw_live,rule_events:mockState.ruleEvents.slice(0,8)};
+}
+if(path==='/api/status'){
+return {version:'3.0',collecting:mockState.collecting,sensor_count:24,selected_sensors:mockState.sensors.filter(s=>s.selected).length,rules_count:mockState.rules.length,active_rules:mockState.rules.filter(r=>r.enabled).length,free_mem_str:'312.4 KB (DEMO)',net_info:{mode:'demo',ssid:'WEB_DEMO',ip:'localhost'}};
+}
+if(path==='/api/rules'){
+return {ok:true,rules:mockState.rules,events:mockState.ruleEvents};
+}
+if(path==='/api/rules/add'){
+const nr={id:'rule_'+Date.now(),name:body.name||`${body.sensor_id} ${body.op} ${body.threshold}`,sensor_id:body.sensor_id,op:body.op,threshold:Number(body.threshold),action:body.action,action_val:body.action_val||70,auto_revert:body.auto_revert!==false,enabled:true,active:false};
+mockState.rules.push(nr);
+return {ok:true,rules:mockState.rules};
+}
+if(path==='/api/rules/delete'){
+mockState.rules=mockState.rules.filter(r=>r.id!==body.id);
+return {ok:true,rules:mockState.rules};
+}
+if(path==='/api/rules/toggle'){
+const r=mockState.rules.find(x=>x.id===body.id);
+if(r){r.enabled=body.enabled!==undefined?!!body.enabled:!r.enabled;if(!r.enabled)r.active=false;}
+return {ok:true,rules:mockState.rules};
+}
+if(path==='/api/rules/preset'){
+if(body&&body.preset==='smart_farm'){mockState.rules.forEach(r=>{if(r.id==='rule_water_high'||r.id==='rule_soil_dry')r.enabled=true;});}
+if(body&&body.preset==='clear_events'){mockState.ruleEvents=[];}
+return {ok:true,rules:mockState.rules,events:mockState.ruleEvents};
+}
+if(path==='/api/i2c/scan'){
+return {ok:true,buses:{I2C0:[{addr:'0x23',name:'BH1750 광센서 (데모)'},{addr:'0x76',name:'BMP280 대기압 (데모)'}],I2C1:[{addr:'0x29',name:'VL53L0X TOF 거리 (데모)'}]}};
+}
+if(path==='/api/sensor/calibrate'){
+return {ok:true,msg:'[데모] 보정/초기화가 적용되었습니다'};
+}
+if(path==='/api/actuators/status'){
+return {ok:true,buzzer:{port:'D19',on:false},led:{port:'D20',on:false,brightness:100},motor_a:{port:'D16',speed:0},motor_b:{port:'D20',speed:0},lcd:{ready:false,auto_update:false}};
+}
+if(path.startsWith('/api/actuator/')){
+return {ok:true,msg:'[데모] 액추에이터 명령 전달됨'};
 }
 if(path==='/api/files'){
 return {ok:true,files:mockState.files};
@@ -1024,6 +1737,7 @@ sensorsConfigData=res;
 renderHardwareBoard();
 renderSensors();
 updateChartDatasets();
+populateRuleSensorOptions();
 }
 
 // ── 실물 보드 렌더링 ──
@@ -1078,7 +1792,7 @@ const grid=document.getElementById('sensorGrid');
 grid.innerHTML='';
 
 const allSensors=sensorsConfigData.sensors||[];
-const filtered=currentCategory==='all'?allSensors:allSensors.filter(s=>s.category===currentCategory);
+const filtered=currentCategory==='all'?allSensors:(currentCategory==='purchased'?allSensors.filter(s=>s.purchased):allSensors.filter(s=>s.category===currentCategory));
 
 const selectedCount=allSensors.filter(s=>s.selected).length;
 document.getElementById('selectedCountBadge').textContent=`${selectedCount}개 활성`;
@@ -1088,7 +1802,7 @@ const div=document.createElement('div');
 div.className='card sensor-card'+(s.selected?' selected':'');
 
 div.onclick=(e)=>{
-if(e.target.tagName==='SELECT'||e.target.closest('.sensor-port-selector'))return;
+if(e.target.tagName==='SELECT'||e.target.tagName==='BUTTON'||e.target.closest('.sensor-port-selector'))return;
 toggleSensor(s.id);
 };
 
@@ -1103,19 +1817,35 @@ portOptionsHtml=`<option value="${s.port}" selected>${s.port_label||s.port}</opt
 }
 
 const customDeleteBtn=s.custom?`<span style="color:var(--red);cursor:pointer;font-size:0.8rem;margin-left:4px" onclick="event.stopPropagation();deleteCustomSensor('${s.id}')">🗑️</span>`:'';
+const kitBadge=s.purchased?`<span class="kit-tag">★보유</span>`:'';
+const hwClass=s.hw_live?'live':'sim';
+const hwText=s.hw_live?'실물':'대기';
+let calBtnHtml='';
+if(s.id==='ph_sensor') calBtnHtml=`<button class="cal-btn" onclick="event.stopPropagation();calibrateSensor('ph_sensor',{target_ph:7.0})">⚖️ pH 7.0 영점보정</button>`;
+else if(s.id==='bmp_altitude'||s.id==='bme_pressure') calBtnHtml=`<button class="cal-btn" onclick="event.stopPropagation();calibrateSensor('${s.id}',{zero_here:true})">⛰️ 현재고도 0m 보정</button>`;
+else if(s.id==='photo_interrupter') calBtnHtml=`<button class="cal-btn" onclick="event.stopPropagation();calibrateSensor('photo_interrupter',{reset:true})">🔄 카운트 0 리셋</button>`;
+else if(s.id==='water_level') calBtnHtml=`<div class="cal-row"><button class="cal-btn" onclick="event.stopPropagation();calibrateSensor('water_level',{point:'dry'})">🏜️ 건조 0%</button><button class="cal-btn" onclick="event.stopPropagation();calibrateSensor('water_level',{point:'wet'})">💦 만수 100%</button></div>`;
+else if(s.id==='soil_moisture') calBtnHtml=`<div class="cal-row"><button class="cal-btn" onclick="event.stopPropagation();calibrateSensor('soil_moisture',{point:'dry'})">🏜️ 건조 0%</button><button class="cal-btn" onclick="event.stopPropagation();calibrateSensor('soil_moisture',{point:'wet'})">💦 수중 100%</button></div>`;
 
 div.innerHTML=`
 <div>
 <div class="sensor-card-top">
+<div style="display:flex;align-items:center;gap:4px">
 <span class="icon">${ICONS[s.icon]||'⚡'}</span>
+${kitBadge}
+</div>
 <div style="display:flex;align-items:center;gap:6px">
 ${customDeleteBtn}
 <div class="sensor-toggle"></div>
 </div>
 </div>
 <div class="name">${s.name}</div>
-<div style="font-size:0.68rem;color:var(--text2);margin-top:1px">${s.range?('범위: '+s.range):''}</div>
+<div style="font-size:0.66rem;color:var(--text2);margin-top:2px;display:flex;align-items:center;flex-wrap:wrap;gap:3px">
+<span>${s.model?('['+s.model+'] '):''}${s.range||''}</span>
+<span class="hw-pill ${hwClass}" id="hw_${s.id}">${hwText}</span>
+</div>
 <div class="value" id="sv_${s.id}">--<span class="unit">${s.unit}</span></div>
+${calBtnHtml}
 </div>
 
 <div class="sensor-port-selector" onclick="event.stopPropagation()">
@@ -1147,6 +1877,7 @@ const s=sensorsConfigData.sensors.find(x=>x.id===id);
 if(!s)return;
 s.selected=!s.selected;
 await api('/api/sensor/select','POST',{id,selected:s.selected});
+if(s.selected)completeQuest('sensor',15);
 renderSensors();
 renderHardwareBoard();
 updateChartDatasets();
@@ -1157,9 +1888,10 @@ const sensors=sensorsConfigData.sensors||[];
 const activeIds=new Set(sensors.filter(s=>s.selected).map(s=>s.id));
 for(let id in chart.datasets){if(!activeIds.has(id))chart.removeDS(id)}
 sensors.filter(s=>s.selected).forEach(s=>{
-if(!chart.datasets[s.id])chart.addDS(s.id,s.name);
+if(!chart.datasets[s.id])chart.addDS(s.id,s.name,s.unit);
 });
 chart.draw();
+updateLiveStatsBar();
 }
 
 // ── 모달: 센서 추가 & 즉시 테스트 읽기 ──
@@ -1311,10 +2043,12 @@ const decVal=document.getElementById('decimalSelect')?parseInt(document.getEleme
 const res=await api('/api/start','POST',{interval, decimals: decVal});
 if(!res||!res.ok){toast(res?res.msg:'수집 시작 실패','error');return}
 collecting=true;dataCount=0;startTime=Date.now();
+sessionLog={source:'실시간 측정 세션',interval:interval,times:[],series:{}};
 chart.clearAll();updateChartDatasets();
 updateUIState(true);
 const decMsg=decVal>=0?`(소수점 ${decVal}자리)`:'(자동)';
 toast(`실험 데이터 수집을 시작합니다. 간격: ${interval}s ${decMsg}`,'success');
+completeQuest('measure',25);
 startPolling(interval);
 }
 
@@ -1324,6 +2058,7 @@ collecting=false;
 updateUIState(false);
 stopPolling();
 toast('데이터 수집이 중지되었습니다','idle');
+completeQuest('csv',20);
 loadFiles();
 loadFsTree(currentFsDir);
 }
@@ -1356,7 +2091,7 @@ const val=res.data[sid];
 if(val!==null&&val!==undefined){
 let displayVal=val;
 if(typeof val==='number'&&!isNaN(val)){
-if(sid==='hall'){
+if(sid==='hall'||sid==='button_sw'||sid==='photo_interrupter'){
 displayVal=parseInt(val);
 }else if(decVal>=0){
 displayVal=val.toFixed(decVal);
@@ -1369,10 +2104,30 @@ displayVal=val.toFixed(defDec);
 const el=document.getElementById('sv_'+sid);
 const s=sensorsConfigData.sensors.find(x=>x.id===sid);
 if(el&&s)el.innerHTML=`${displayVal}<span class="unit">${s.unit}</span>`;
+if(res.hw_live&&sid in res.hw_live){
+const hEl=document.getElementById('hw_'+sid);
+if(hEl){
+const isLive=!!res.hw_live[sid];
+hEl.className='hw-pill '+(isLive?'live':'sim');
+hEl.textContent=isLive?'실물':'시뮬';
+}
+}
 chart.push(sid,val);
+if(typeof val==='number'&&!isNaN(val)){
+if(!sessionLog.series[sid])sessionLog.series[sid]=[];
+sessionLog.series[sid].push(val);
+if(sessionLog.series[sid].length>2000)sessionLog.series[sid].shift();
 }
 }
+}
+const elapsedSec=startTime>0?parseFloat(((Date.now()-startTime)/1000).toFixed(2)):(sessionLog.times.length*(sessionLog.interval||1.0));
+sessionLog.times.push(elapsedSec);
+if(sessionLog.times.length>2000)sessionLog.times.shift();
 chart.draw();
+updateLiveStatsBar();
+}
+if(res.rule_events&&Array.isArray(res.rule_events)){
+renderRuleEvents(res.rule_events);
 }
 dataCount++;
 document.getElementById('statSamples').textContent=dataCount;
@@ -1389,14 +2144,17 @@ function stopPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
 
 function clearChart(){
 chart.clearAll();dataCount=0;
+sessionLog={source:'실시간 측정 세션',interval:1.0,times:[],series:{}};
 document.getElementById('statSamples').textContent='0';
 document.getElementById('statElapsed').textContent='00:00';
+updateLiveStatsBar();
 toast('차트를 초기화했습니다','idle');
 }
 
 // ── 이력 CSV 파일 관리 (삭제 버튼 완전 수정) ──
 async function loadFiles(){
-const files=await api('/api/files');
+const raw=await api('/api/files');
+const files=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.files)?raw.files:[]);
 const el=document.getElementById('fileList');
 if(!files||files.length===0){
 el.innerHTML='<div style="color:var(--text2);text-align:center;padding:20px;font-size:0.85rem">저장된 데이터 파일이 없습니다.</div>';
@@ -1412,6 +2170,7 @@ el.innerHTML=files.map(f=>`
 </div>
 </div>
 <div class="file-actions">
+<button class="btn btn-ai btn-sm" onclick="analyzeCsvFile('${f.name}')" title="저장된 CSV 실험 데이터를 AI로 정밀 분석">🤖 AI 분석</button>
 <button class="btn btn-secondary btn-sm" onclick="downloadCsvFile('${f.name}')"><span>📥</span> CSV 받기</button>
 <button class="btn btn-secondary btn-sm" style="color:var(--red);border-color:rgba(239,68,68,0.3)" onclick="promptDeleteHistoryFile('${f.name}', this)">삭제</button>
 </div>
@@ -1574,7 +2333,7 @@ treeEl.innerHTML='';
 if(currentFsDir!=='/'&&currentFsDir!==''){
 const upDiv=document.createElement('div');
 upDiv.className='ide-tree-item';
-upDiv.style.cssText='background:rgba(56,189,248,0.06);font-weight:700;border-bottom:1px solid rgba(255,255,255,0.05);color:var(--accent)';
+upDiv.style.cssText='background:#edf3ff;font-weight:700;border-bottom:1px solid rgba(130,148,196,0.2);color:#3b6ad4';
 upDiv.innerHTML='<div class="ide-tree-name"><span>⬆️</span> <span>.. (상위 폴더로 이동)</span></div>';
 upDiv.onclick=navigateFsUp;
 treeEl.appendChild(upDiv);
@@ -1701,18 +2460,1133 @@ toast('삭제 실패','error');
 }
 }
 
+// ── I2C 버스 스캔 / 센서 보정 / 액추에이터 & LCD 제어 / 배선 가이드 ──
+async function scanI2cBuses(){
+toast('I2C0 / I2C1 버스 스캔 중...','idle');
+const res=await api('/api/i2c/scan');
+if(res&&res.ok&&res.buses){
+const b0=(res.buses.I2C0||[]).map(d=>`${d.addr} ${d.name}`).join(', ')||'없음';
+const b1=(res.buses.I2C1||[]).map(d=>`${d.addr} ${d.name}`).join(', ')||'없음';
+toast(`I2C0: ${b0} | I2C1: ${b1}`,'success');
+completeQuest('scan',15);
+}else{
+toast('I2C 스캔 실패','error');
+}
+}
+
+async function calibrateSensor(sensorId, params){
+const payload=Object.assign({sensor_id:sensorId},params||{});
+const res=await api('/api/sensor/calibrate','POST',payload);
+if(res&&res.ok){
+toast('✅ '+(res.msg||'보정 완료'),'success');
+}else{
+toast((res&&res.msg)||'보정 실패','error');
+}
+}
+
+async function ctrlBuzzer(opts){
+const port=opts.port||document.getElementById('actBuzzerPort').value;
+const res=await api('/api/actuator/buzzer','POST',Object.assign({port},opts));
+if(res&&res.ok){toast(`🔊 부저 [${port}] 제어 완료`,'success');completeQuest('act',15);}
+}
+
+async function ctrlLed(opts){
+const port=opts.port||document.getElementById('actLedPort').value;
+const res=await api('/api/actuator/led','POST',Object.assign({port},opts));
+if(res&&res.ok){toast(`💚 10mm LED [${port}] ${res.on?(res.brightness+'%'):'OFF'}`,'success');completeQuest('act',15);}
+}
+
+async function ctrlMotor(ch, speed){
+const portEl=document.getElementById(ch==='a'?'actMotorAPort':'actMotorBPort');
+const port=portEl?portEl.value:(ch==='a'?'D16':'D20');
+const res=await api('/api/actuator/motor','POST',{channel:ch,speed,port});
+if(res&&res.ok){toast(`⚙️ 모터 ${ch.toUpperCase()} [${port}]: ${speed}%`,'idle');completeQuest('act',15);}
+}
+
+function setMotorUI(ch, speed){
+const spdEl=document.getElementById(ch==='a'?'actMotorASpd':'actMotorBSpd');
+const valEl=document.getElementById(ch==='a'?'actMotorAVal':'actMotorBVal');
+if(spdEl)spdEl.value=speed;
+if(valEl)valEl.textContent=speed+'%';
+ctrlMotor(ch, speed);
+}
+
+async function motorStopAll(){
+['a','b'].forEach(ch=>{
+const spdEl=document.getElementById(ch==='a'?'actMotorASpd':'actMotorBSpd');
+const valEl=document.getElementById(ch==='a'?'actMotorAVal':'actMotorBVal');
+if(spdEl)spdEl.value=0;
+if(valEl)valEl.textContent='0%';
+});
+const res=await api('/api/actuator/motor','POST',{stop_all:true});
+if(res&&res.ok)toast('🚨 모든 모터가 긴급 정지되었습니다','error');
+}
+
+async function ctrlLcd(payload){
+const res=await api('/api/actuator/lcd','POST',payload);
+const badge=document.getElementById('lcdReadyBadge');
+if(res&&res.ok){
+if(badge&&(payload.action==='init'||payload.action==='message'||payload.action==='network')){
+badge.className='hw-pill live';badge.textContent='동작 중';
+}
+toast('🖥️ '+(res.msg||'LCD 명령 완료'),'success');
+}else{
+toast((res&&res.msg)||'LCD 제어 실패','error');
+}
+}
+
+async function toggleLcdAuto(){
+lcdAutoEnabled=!lcdAutoEnabled;
+const btn=document.getElementById('btnLcdAuto');
+if(btn)btn.textContent='센서자동: '+(lcdAutoEnabled?'ON':'OFF');
+await ctrlLcd({action:'auto_update',enabled:lcdAutoEnabled});
+}
+
+async function sendLcdMsg(){
+const txt=(document.getElementById('lcdTextInput').value||'').trim();
+if(!txt){toast('LCD에 표시할 영문/숫자 문구를 입력하세요','error');return}
+await ctrlLcd({action:'message',title:'HOWLAB LAB',text:txt});
+}
+
+async function loadActuatorStatus(){
+const res=await api('/api/actuators/status');
+if(!res||!res.ok)return;
+if(res.buzzer&&document.getElementById('actBuzzerPort'))document.getElementById('actBuzzerPort').value=res.buzzer.port;
+if(res.led){
+if(document.getElementById('actLedPort'))document.getElementById('actLedPort').value=res.led.port;
+if(document.getElementById('actLedBright'))document.getElementById('actLedBright').value=res.led.brightness;
+if(document.getElementById('actLedVal'))document.getElementById('actLedVal').textContent=res.led.brightness+'%';
+}
+if(res.lcd&&res.lcd.ready){
+const badge=document.getElementById('lcdReadyBadge');
+if(badge){badge.className='hw-pill live';badge.textContent='동작 중';}
+}
+}
+
+function openWiringModal(){document.getElementById('wiringGuideModal').classList.add('open')}
+function closeWiringModal(){document.getElementById('wiringGuideModal').classList.remove('open')}
+
 function toast(msg,type='idle'){
 const el=document.getElementById('toast');
 el.textContent=msg;
 el.className=`toast show ${type}`;
-setTimeout(()=>{el.className='toast'},2500);
+setTimeout(()=>{el.className='toast'},3000);
+}
+
+// ── 큰 항목 보이기/숨기기 & 집중 모드 엔진 ──
+const SECTION_IDS=['sec-board','sec-sensors','sec-chart','sec-controls','sec-actuators','sec-rules','sec-files','sec-ide'];
+let currentFocusedSec=null;
+
+function syncSectionUI(secId){
+const sec=document.getElementById(secId);
+if(!sec)return;
+const isCollapsed=sec.classList.contains('collapsed');
+const btn=document.getElementById('btn_'+secId);
+if(btn)btn.textContent=isCollapsed?'👁️ 보이기':'👁️ 숨기기';
+const dock=document.getElementById('dock_'+secId);
+if(dock){
+dock.classList.toggle('off',isCollapsed);
+dock.classList.toggle('focused',currentFocusedSec===secId);
+}
+const fBtn=document.getElementById('focus_'+secId);
+if(fBtn){
+const isF=(currentFocusedSec===secId);
+fBtn.classList.toggle('active',isF);
+fBtn.textContent=isF?'🎯 집중 해제':'🎯 집중';
+}
+sec.classList.toggle('is-focused',currentFocusedSec===secId);
+if(secId==='sec-chart'&&!isCollapsed){
+setTimeout(()=>{if(typeof chart!=='undefined'&&chart)chart.resize();},40);
+}
+}
+
+function saveSectionState(){
+try{
+const st={};
+SECTION_IDS.forEach(id=>{
+const el=document.getElementById(id);
+if(el)st[id]=el.classList.contains('collapsed');
+});
+localStorage.setItem('howlab_sec_vis_v1',JSON.stringify(st));
+}catch(e){}
+}
+
+function toggleSection(secId, forceShow=null){
+const sec=document.getElementById(secId);
+if(!sec)return;
+if(currentFocusedSec===secId && forceShow!==true){currentFocusedSec=null;}
+if(forceShow===true)sec.classList.remove('collapsed');
+else if(forceShow===false)sec.classList.add('collapsed');
+else sec.classList.toggle('collapsed');
+SECTION_IDS.forEach(syncSectionUI);
+saveSectionState();
+}
+
+function setAllSections(show){
+currentFocusedSec=null;
+SECTION_IDS.forEach(id=>{
+const sec=document.getElementById(id);
+if(sec)sec.classList.toggle('collapsed',!show);
+syncSectionUI(id);
+});
+saveSectionState();
+toast(show?'📂 모든 항목을 펼쳤습니다':'📁 모든 항목을 접었습니다','idle');
+}
+
+function focusOnlySection(secId){
+if(currentFocusedSec===secId){
+currentFocusedSec=null;
+setAllSections(true);
+return;
+}
+currentFocusedSec=secId;
+SECTION_IDS.forEach(id=>{
+const sec=document.getElementById(id);
+if(sec)sec.classList.toggle('collapsed',id!==secId);
+syncSectionUI(id);
+});
+saveSectionState();
+const target=document.getElementById(secId);
+if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+toast('🎯 선택한 항목에만 집중 모드로 전환했습니다','success');
+}
+
+function restoreSectionState(){
+try{
+const raw=localStorage.getItem('howlab_sec_vis_v1');
+if(raw){
+const st=JSON.parse(raw);
+SECTION_IDS.forEach(id=>{
+const sec=document.getElementById(id);
+if(sec&&st[id]===true)sec.classList.add('collapsed');
+});
+}
+}catch(e){}
+SECTION_IDS.forEach(syncSectionUI);
+}
+
+// ── 게임화 탐험가 레벨 · XP · 퀘스트 스탬프 ──
+const LAB_RANKS=['견습 과학자','호기심 연구원','데이터 탐험가','실험 전략가','하우랩 마스터'];
+let gameState={xp:0,quests:{}};
+
+function loadGameState(){
+try{
+const raw=localStorage.getItem('howlab_game_hud_v1');
+if(raw){
+const parsed=JSON.parse(raw);
+gameState.xp=parsed.xp||0;
+gameState.quests=parsed.quests||{};
+}
+}catch(e){}
+renderGameHud();
+}
+
+function saveGameState(){
+try{localStorage.setItem('howlab_game_hud_v1',JSON.stringify(gameState));}catch(e){}
+}
+
+function renderGameHud(){
+const lv=Math.floor(gameState.xp/100)+1;
+const rem=gameState.xp%100;
+const rank=LAB_RANKS[Math.min(lv-1,LAB_RANKS.length-1)];
+const lvEl=document.getElementById('hudLevel');
+const xpText=document.getElementById('hudXpText');
+const xpFill=document.getElementById('hudXpFill');
+if(lvEl)lvEl.textContent=`🏅 Lv.${lv} ${rank}`;
+if(xpText)xpText.textContent=`${rem} / 100 XP`;
+if(xpFill)xpFill.style.width=`${rem}%`;
+['sensor','scan','measure','act','rule','csv'].forEach(q=>{
+const chip=document.getElementById('q_'+q);
+if(chip){
+const done=!!gameState.quests[q];
+chip.classList.toggle('done',done);
+if(done&&!chip.textContent.includes('✅'))chip.textContent='✅ '+chip.textContent;
+}
+});
+}
+
+function completeQuest(qKey, bonusXp){
+const firstTime=!gameState.quests[qKey];
+const prevLv=Math.floor(gameState.xp/100)+1;
+gameState.quests[qKey]=true;
+gameState.xp+=firstTime?bonusXp:5;
+const newLv=Math.floor(gameState.xp/100)+1;
+saveGameState();
+renderGameHud();
+if(newLv>prevLv){
+playSfx('levelup');
+toast(`🎉 레벨 업! Lv.${newLv} ${LAB_RANKS[Math.min(newLv-1,LAB_RANKS.length-1)]} 달성!`,'success');
+}else if(firstTime){
+playSfx('quest');
+toast(`⭐ 실험 퀘스트 완료! (+${bonusXp} XP)`,'success');
+}
+}
+
+// ── v3.0 Web Audio API 경량 효과음 엔진 (외부 파일 불필요) ──
+let soundEnabled=true;
+let _audioCtx=null;
+function loadSoundPref(){
+try{soundEnabled=localStorage.getItem('howlab_sfx_v3')!=='off';}catch(e){}
+const b=document.getElementById('soundToggleBtn');
+if(b){b.textContent=soundEnabled?'🔊 효과음 ON':'🔇 효과음 OFF';b.classList.toggle('muted',!soundEnabled);}
+}
+function toggleSound(){
+soundEnabled=!soundEnabled;
+try{localStorage.setItem('howlab_sfx_v3',soundEnabled?'on':'off');}catch(e){}
+loadSoundPref();
+if(soundEnabled)playSfx('click');
+}
+function playSfx(type='click'){
+if(!soundEnabled)return;
+try{
+const AC=window.AudioContext||window.webkitAudioContext;
+if(!AC)return;
+if(!_audioCtx)_audioCtx=new AC();
+const now=_audioCtx.currentTime;
+const beep=(freq,start,dur,gain=0.06)=>{
+const o=_audioCtx.createOscillator(),g=_audioCtx.createGain();
+o.type='triangle';o.frequency.setValueAtTime(freq,now+start);
+g.gain.setValueAtTime(gain,now+start);
+g.gain.exponentialRampToValueAtTime(0.001,now+start+dur);
+o.connect(g);g.connect(_audioCtx.destination);
+o.start(now+start);o.stop(now+start+dur);
+};
+if(type==='quest'){beep(523,0,0.09);beep(659,0.08,0.09);beep(784,0.16,0.14);}
+else if(type==='levelup'){beep(523,0,0.09);beep(659,0.09,0.09);beep(784,0.18,0.09);beep(1046,0.27,0.2);}
+else if(type==='alert'){beep(880,0,0.08,0.07);beep(660,0.1,0.08,0.07);}
+else{beep(600,0,0.05,0.04);}
+}catch(e){}
+}
+
+// ── v3.0 차트 정규화 / 샘플 수 / PNG 내보내기 / 실시간 통계 요약 바 ──
+function toggleNormalizeChart(){
+chart.normalized=!chart.normalized;
+const btn=document.getElementById('btnNormChart');
+if(btn){
+btn.classList.toggle('active',chart.normalized);
+btn.textContent='📐 정규화 비교: '+(chart.normalized?'ON':'OFF');
+}
+chart.draw();
+playSfx('click');
+toast(chart.normalized?'📐 다중 단위 0~100% 정규화 비교 모드를 켰습니다':'📐 실제 단위 스케일로 복귀했습니다','idle');
+}
+function setChartMaxPts(val){
+chart.setMaxPts(val);
+playSfx('click');
+}
+function exportChartPng(){
+chart.exportPNG();
+playSfx('quest');
+toast('📷 실시간 그래프 이미지를 PNG로 저장했습니다','success');
+}
+function updateLiveStatsBar(){
+const bar=document.getElementById('liveStatsBar');
+if(!bar)return;
+const keys=Object.keys(chart.datasets);
+if(keys.length===0){
+bar.innerHTML='<div style="font-size:0.74rem;color:var(--ink2);padding:4px">센서를 선택하고 측정을 시작하면 실시간 최소/평균/최대/변화율 통계가 표시됩니다.</div>';
+return;
+}
+bar.innerHTML=keys.map(id=>{
+const ds=chart.datasets[id];
+const arr=ds.data;
+if(!arr||arr.length===0){
+return `<div class="stat-card"><div class="stat-card-head"><span><span class="stat-dot" style="background:${ds.color}"></span>${ds.label}</span><span>대기</span></div><div class="stat-nums">수집 시작 시 통계 표시</div></div>`;
+}
+const mn=Math.min(...arr),mx=Math.max(...arr);
+const avg=arr.reduce((a,b)=>a+b,0)/arr.length;
+const last=arr[arr.length-1];
+const delta=arr.length>=2?(last-arr[arr.length-2]):0;
+const dStr=(delta>=0?'+':'')+delta.toFixed(2);
+return `<div class="stat-card"><div class="stat-card-head"><span><span class="stat-dot" style="background:${ds.color}"></span>${ds.label}</span><span>${last.toFixed(2)} ${ds.unit||''}</span></div><div class="stat-nums"><span>최소 <b>${mn.toFixed(1)}</b></span><span>평균 <b>${avg.toFixed(1)}</b></span><span>최대 <b>${mx.toFixed(1)}</b></span><span>Δ <b>${dStr}</b></span></div></div>`;
+}).join('');
+}
+
+// ── v3.0 원클릭 과학실험 수업 프리셋 ──
+const LAB_PRESETS={
+smart_farm:{title:'🌱 수분·수위 스마트팜',sensors:['water_level','soil_moisture','ds18b20'],sections:['sec-sensors','sec-chart','sec-controls','sec-rules'],enableFarmRules:true},
+water_quality:{title:'🧪 수질 분석 실험',sensors:['ds18b20','ph_sensor','tds_water'],sections:['sec-sensors','sec-chart','sec-controls']},
+physics:{title:'📏 물리 운동·거리',sensors:['vl53l0x_tof','photo_interrupter','button_sw'],sections:['sec-sensors','sec-chart','sec-controls','sec-actuators']},
+weather:{title:'🌤️ 기상·빛 관측',sensors:['bh1750_lux','bme_pressure','bmp_altitude','bmp_temp'],sections:['sec-sensors','sec-chart','sec-controls']}
+};
+async function applyLabPreset(key){
+const p=LAB_PRESETS[key];
+if(!p)return;
+playSfx('quest');
+const all=sensorsConfigData.sensors||[];
+for(const s of all){
+const want=p.sensors.includes(s.id);
+if(!!s.selected!==want){
+s.selected=want;
+await api('/api/sensor/select','POST',{id:s.id,selected:want});
+}
+}
+if(p.enableFarmRules){
+await api('/api/rules/preset','POST',{preset:'smart_farm'});
+await loadRules();
+}
+currentFocusedSec=null;
+SECTION_IDS.forEach(id=>{
+const sec=document.getElementById(id);
+if(sec)sec.classList.toggle('collapsed',!p.sections.includes(id));
+syncSectionUI(id);
+});
+saveSectionState();
+renderSensors();
+renderHardwareBoard();
+updateChartDatasets();
+completeQuest('sensor',15);
+toast(`🚀 [${p.title}] 수업 프리셋이 적용되었습니다!`,'success');
+}
+
+// ── v3.0 스마트 자동 제어(IF-THEN) 규칙 엔진 프론트엔드 ──
+const ACTION_LABELS={
+buzzer_beep:'🔊 부저 경보(2회)',buzzer_on:'🔊 부저 ON',led_on:'💚 10mm LED ON',
+led_off:'💚 LED OFF',motor_a_on:'⚙️ 모터A(펌프) 70%',motor_b_on:'⚙️ 모터B 70%',
+motor_stop:'🚨 전체 모터 정지',lcd_alert:'🖥️ TFT LCD 경고'
+};
+let lastRuleEventKey='';
+
+function populateRuleSensorOptions(){
+const sel=document.getElementById('ruleSensorSel');
+if(!sel)return;
+const list=sensorsConfigData.sensors||[];
+const prev=sel.value;
+sel.innerHTML=list.map(s=>`<option value="${s.id}">${s.name} (${s.unit})</option>`).join('');
+if(prev&&list.some(s=>s.id===prev))sel.value=prev;
+else if(list.some(s=>s.id==='water_level'))sel.value='water_level';
+}
+
+async function loadRules(){
+const res=await api('/api/rules');
+if(!res||!res.ok)return;
+renderRules(res.rules||[]);
+if(res.events)renderRuleEvents(res.events);
+}
+
+function renderRules(rules){
+const box=document.getElementById('ruleList');
+const badge=document.getElementById('ruleCountBadge');
+if(!box)return;
+const activeCnt=rules.filter(r=>r.enabled).length;
+if(badge)badge.textContent=`${activeCnt}개 활성`;
+if(rules.length===0){
+box.innerHTML='<div style="font-size:0.78rem;color:var(--ink2);padding:8px">등록된 자동화 규칙이 없습니다. 위 폼에서 IF-THEN 규칙을 추가해보세요.</div>';
+return;
+}
+box.innerHTML=rules.map(r=>{
+const sObj=(sensorsConfigData.sensors||[]).find(x=>x.id===r.sensor_id);
+const sName=sObj?sObj.name:r.sensor_id;
+const sUnit=sObj?sObj.unit:'';
+const actLabel=ACTION_LABELS[r.action]||r.action;
+const cls='rule-item'+(r.active?' triggered':'')+(!r.enabled?' disabled':'');
+const statusTag=r.active?'<span class="hw-pill live" style="background:var(--yellow)">🔥 발동 중</span>':(r.enabled?'<span class="hw-pill live">감시 중</span>':'<span class="hw-pill sim">OFF</span>');
+return `<div class="${cls}">
+<div class="rule-meta">
+<div class="rule-title">${r.name} ${statusTag}</div>
+<div class="rule-expr">IF [${sName}] ${r.op} ${r.threshold}${sUnit} → THEN [${actLabel}] ${r.auto_revert?'(해제 시 자동복귀)':''}</div>
+</div>
+<div style="display:flex;gap:6px;align-items:center">
+<button class="btn ${r.enabled?'btn-start':'btn-secondary'} btn-sm" onclick="toggleRule('${r.id}',${!r.enabled})">${r.enabled?'ON':'OFF'}</button>
+<button class="btn btn-secondary btn-sm" style="color:#b83842" onclick="deleteRule('${r.id}')">삭제</button>
+</div>
+</div>`;
+}).join('');
+}
+
+function renderRuleEvents(events){
+const el=document.getElementById('ruleEventLog');
+if(!el)return;
+if(!events||events.length===0){
+el.innerHTML='<div class="rule-log-row" style="color:var(--ink2)">아직 발동된 자동화 이벤트가 없습니다. 규칙을 켜고 실험 측정을 시작해보세요!</div>';
+return;
+}
+const topKey=events[0]?`${events[0].rule_id}_${events[0].uptime_s}_${events[0].msg}`:'';
+if(topKey&&topKey!==lastRuleEventKey){
+lastRuleEventKey=topKey;
+playSfx('alert');
+loadRules();
+}
+el.innerHTML=events.map(ev=>`<div class="rule-log-row">[+${ev.uptime_s}s] <b>${ev.name}</b> (측정값: ${ev.value}) → ${ev.msg}</div>`).join('');
+}
+
+async function addAutomationRule(){
+const sensor_id=document.getElementById('ruleSensorSel').value;
+const op=document.getElementById('ruleOpSel').value;
+const threshold=parseFloat(document.getElementById('ruleThreshInput').value);
+const action=document.getElementById('ruleActionSel').value;
+if(!sensor_id||isNaN(threshold)){toast('센서와 기준값을 올바르게 입력하세요','error');return;}
+const sObj=(sensorsConfigData.sensors||[]).find(x=>x.id===sensor_id);
+const name=`${sObj?sObj.name:sensor_id} ${op} ${threshold}${sObj?sObj.unit:''}`;
+const res=await api('/api/rules/add','POST',{name,sensor_id,op,threshold,action,action_val:70,auto_revert:true,enabled:true});
+if(res&&res.ok){
+renderRules(res.rules||[]);
+completeQuest('rule',20);
+toast('🤖 새 자동 제어 규칙이 등록되었습니다','success');
+}else{toast('규칙 등록 실패','error');}
+}
+
+async function toggleRule(id,enabled){
+const res=await api('/api/rules/toggle','POST',{id,enabled});
+if(res&&res.ok){
+renderRules(res.rules||[]);
+if(enabled)completeQuest('rule',15);
+playSfx('click');
+}
+}
+
+async function deleteRule(id){
+const res=await api('/api/rules/delete','POST',{id});
+if(res&&res.ok){renderRules(res.rules||[]);toast('규칙을 삭제했습니다','idle');}
+}
+
+async function enableSmartFarmRules(){
+const res=await api('/api/rules/preset','POST',{preset:'smart_farm'});
+if(res&&res.ok){
+renderRules(res.rules||[]);
+completeQuest('rule',20);
+toast('🌱 수위 경보 + 토양 수분 자동 관수 규칙이 활성화되었습니다','success');
+}
+}
+
+async function clearRuleEvents(){
+const res=await api('/api/rules/preset','POST',{preset:'clear_events'});
+if(res&&res.ok){lastRuleEventKey='';renderRuleEvents([]);toast('자동 제어 로그를 비웠습니다','idle');}
+}
+
+// ── v3.1 센서 특성 기반 AI 자료분석 & 실험보고서 생성 엔진 ──
+const SENSOR_SCIENCE_PROFILES={
+water_level:{
+principle:'전극 패턴의 침수 면적에 따른 전기전도도 변화 측정(아날로그 ADC)',
+classify:(m)=>m<15?'저수위(갈수/빈 용기 상태)':(m<50?'중간 수위(안전 범위)':(m<80?'높은 수위(충분한 담수)':'만수·범람 주의 구간(80% 이상)')),
+outlierCause:'물결 출렁임, 전극 표면 물방울 잔류·기포 부착 또는 프로브 순간 접촉 불량',
+errorTip:'용기를 안정된 바닥에 고정하고, 측정 전 건조(0%)/만수(100%) 2점 보정을 수행하면 정확도가 크게 향상됩니다.'
+},
+soil_moisture:{
+principle:'토양 내 수분 함량에 따른 유전율/전기저항 변화 측정',
+classify:(m)=>m<25?'건조 토양(관수 필요 구간)':(m<65?'식물 생육 적정 수분 구간':'과습/포화 토양(배수 주의 구간)'),
+outlierCause:'토양과 센서 탐침 사이의 공기층(밀착 불량), 국소 물고임 또는 염류 농도 편차',
+errorTip:'탐침을 토양에 수직으로 깊게 밀착 삽입하고, 관수 직후 30초~1분 이상 수분이 고르게 퍼진 뒤 측정값을 해석하세요.'
+},
+ds18b20:{
+principle:'1-Wire 반도체 디지털 방수 온도센서(분해능 0.0625°C)',
+classify:(m)=>m<10?'저온/냉수 구간':(m<30?'실온/상온 수온 구간':(m<60?'온수/가열 진행 구간':'고온/열수 구간(화상 주의)')),
+outlierCause:'프로브의 수면 밖 노출, 액체 대류 불균일 또는 전원 순간 강하(85°C 리셋 오류)',
+errorTip:'센서 금속관 전체가 액체에 잠기도록 유지하고, 가열·냉각 실험에서는 용액을 천천히 저어 열평형을 맞춰주세요.'
+},
+ph_sensor:{
+principle:'유리전극 수소이온 농도 전위차 측정(Nernst 방정식 기반)',
+classify:(m)=>m<3.5?'강산성 용액(pH < 3.5)':(m<6.5?'약산성 용액':(m<=7.5?'중성 용액(pH 6.5~7.5)':(m<10.5?'약염기성 용액':'강염기성 용액'))),
+outlierCause:'유리전극 안정화(평형) 시간 부족, 이전 시료 잔류 오염 또는 기준 영점 드리프트',
+errorTip:'시료를 바꿀 때마다 증류수로 전극을 헹구고, pH 7.0 표준완충용액 영점 보정 후 15~30초 안정화 시간을 확보하세요.'
+},
+tds_water:{
+principle:'수용액 전기전도도(EC) 기반 총 용존 고형물 농도 환산(수온 자동보정)',
+classify:(m)=>m<50?'초순수/정수 수준':(m<200?'일반 수돗물/음용수 범위':(m<500?'미네랄·이온 고농도 수용액':'고농도 전해질/염수 구간')),
+outlierCause:'전극 사이 기포 부착, 용질 불완전 용해 또는 급격한 수온 변화',
+errorTip:'용액을 충분히 교반하여 용질을 완전히 녹이고, 방수온도계(DS18B20)를 함께 연결하면 수온 자동 보정 정밀도가 높아집니다.'
+},
+pulse_bpm:{
+principle:'광학식 PPG(광용적맥파) 반사광 피크 간격 분석',
+classify:(m)=>m<60?'서맥/깊은 안정 상태':(m<=100?'정상 안정 심박 구간(60~100 BPM)':(m<=130?'가벼운 운동·흥분 상태':'고강도 활동/고심박 구간')),
+outlierCause:'손가락 압력 변화·미세 움직임(Motion Artifact) 또는 주변 형광등 빛 간섭',
+errorTip:'손가락을 센서에 너무 세게 누르지 말고 일정한 압력으로 가볍게 밀착한 채 10초 이상 움직이지 않고 측정하세요.'
+},
+bh1750_lux:{
+principle:'포토다이오드 I2C 16비트 디지털 조도계(1~65535 lux)',
+classify:(m)=>m<50?'암실/매우 어두운 환경':(m<300?'일반 실내/간접 조명':(m<1000?'밝은 교실/스탠드 조명':'매우 밝은 창가/직사광선 구간')),
+outlierCause:'측정자 손/몸의 그림자 통과, 형광등 플리커 또는 입사각 변화',
+errorTip:'광원과의 거리 및 센서 수광면 각도를 고정하여 역제곱 법칙 등 광학 실험의 오차를 줄이세요.'
+},
+bme_pressure:{
+principle:'피에조 저항식 MEMS 정밀 대기압 센서(Bosch BMP280)',
+classify:(m)=>m<1005?'저기압/고지대 구간':(m<=1020?'표준 대기압 부근(1013.25 hPa)':'고기압 구간'),
+outlierCause:'에어컨/선풍기 직풍, 문 여닫힘에 의한 순간 기압 변동',
+errorTip:'통풍이 직접 닿지 않는 위치에서 측정하고, 고도 실험 전 현재 위치 0m 기준 보정을 수행하세요.'
+},
+bmp_altitude:{
+principle:'대기압-고도 표준 기압식(Barometric Formula) 기반 상대고도 산출',
+classify:(m)=>Math.abs(m)<2?'기준 고도 부근(±2m)':(m>=2?'기준점 대비 상승 구간':'기준점 대비 하강 구간'),
+outlierCause:'실내 기압 변동, 환기풍 또는 장시간 측정 중 날씨 기압 변화',
+errorTip:'층간/높이 비교 실험은 짧은 시간 안에 기준점 0m 보정 후 수행하면 기상 변화 오차를 최소화할 수 있습니다.'
+},
+bmp_temp:{
+principle:'BMP280 내장 보정 대기 온도 센서',
+classify:(m)=>m<15?'서늘한 대기':(m<28?'쾌적한 실내 기온':'높은 기온 환경'),
+outlierCause:'주변 전자부품(Pico/모터) 발열 영향 또는 입김/직사광선',
+errorTip:'보드 발열체에서 케이블로 거리를 두고 자연 대류 상태에서 측정하세요.'
+},
+vl53l0x_tof:{
+principle:'940nm 적외선 레이저 비행시간(Time-of-Flight) 정밀 거리 측정',
+classify:(m)=>m<150?'근거리 구간(< 15cm)':(m<800?'중거리 정밀 측정 구간':'원거리/최대 사거리 부근'),
+outlierCause:'어두운 무광/투명 물체 반사율 저하, 경사면 난반사 또는 2000mm 범위 초과',
+errorTip:'반사율이 좋은 밝은 불투명 표적을 레이저와 수직으로 배치하면 밀리미터(mm) 단위 정밀도를 얻을 수 있습니다.'
+},
+ultrasonic:{
+principle:'40kHz 초음파 왕복 시간 측정(음속 343 m/s 기준)',
+classify:(m)=>m<15?'근접 구간(< 15cm)':(m<150?'유효 중거리 측정 구간':'원거리/감쇠 구간'),
+outlierCause:'부드러운 천/스펀지의 흡음, 경사면 반사 이탈 또는 다중 반사 에코',
+errorTip:'단단하고 평평한 반사판을 수직으로 두고, 기온에 따른 미세 음속 변화를 고려해 해석하세요.'
+},
+button_sw:{
+principle:'디지털 풀업 접점 스위치 상태(0/1) 감지',
+classify:(m)=>m>0.5?'누름(ON) 비율이 높음':'대기(OFF) 상태 중심의 간헐 입력',
+outlierCause:'스위치 기계적 채터링(바운싱) 또는 짧은 누름 누락',
+errorTip:'빠른 반응 측정 시 샘플링 간격을 0.1초로 낮추어 이벤트 누락을 줄이세요.'
+},
+photo_interrupter:{
+principle:'적외선 슬롯 광차단 하드웨어 인터럽트(IRQ) 누적 계수',
+classify:(m)=>`누적 통과 횟수 ${Math.round(m)}회 기준 운동/회전 이벤트 기록`,
+outlierCause:'슬롯 경계면 진동(이중 카운트) 또는 강한 외부 적외선(태양광) 간섭',
+errorTip:'실험 시작 전 [카운트 0 리셋]을 누르고, 통과 물체가 슬롯 중앙을 수직으로 지나가도록 정렬하세요.'
+},
+temp_internal:{
+principle:'RP2350 MCU 내장 다이오드 온도센서(ADC4)',
+classify:(m)=>m<30?'저부하 정상 동작 온도':(m<45?'정상 Wi-Fi 구동 발열 온도':'높은 내부 발열 상태'),
+outlierCause:'Wi-Fi 송수신 부하 변화 또는 USB 전원 전압 미세 변동',
+errorTip:'실내 기온 측정보다는 보드 열관리/발열 실험 참고 지표로 활용하세요.'
+},
+cds:{
+principle:'황화카드뮴(CdS) 광전도셀 저항 변화 측정(%)',
+classify:(m)=>m<30?'어두운 구간':(m<70?'중간 밝기 구간':'밝은 광원 구간'),
+outlierCause:'CdS 소자의 느린 잔상(응답 지연) 및 주변 그림자 간섭',
+errorTip:'정밀 lux 단위가 필요하면 BH1750 디지털 광센서를 병행 비교하면 좋은 탐구 주제가 됩니다.'
+},
+dht_temp:{
+principle:'DHT11 디지털 기온 센서(0~50°C)',
+classify:(m)=>m<18?'저온 실내':(m<28?'적정 실내 기온':'고온 환경'),
+outlierCause:'DHT11 최소 2초 갱신 주기 미달 또는 1°C 해상도 계단 현상',
+errorTip:'측정 간격을 2초 이상으로 설정하면 계단식 정체 구간 없이 깔끔한 온도 곡선을 얻습니다.'
+},
+dht_hum:{
+principle:'DHT11 정전식 상대습도 센서(20~90%)',
+classify:(m)=>m<35?'건조 환경(< 35%)':(m<=65?'적정 실내 습도(35~65%)':'고습 환경(> 65%)'),
+outlierCause:'입김·가습기 직접 분사 또는 센서 수분 흡착 지연',
+errorTip:'습도 변화 실험 시 충분한 확산 시간을 두고 변화 곡선을 관찰하세요.'
+},
+sound:{
+principle:'일렉트릿 마이크 아날로그 음압 크기 측정',
+classify:(m)=>m<35?'조용한 환경':(m<65?'일반 대화/교실 소음':'큰 소리/충격음 구간'),
+outlierCause:'박수·책상 충격 등 순간 피크 소음 또는 바람 소리',
+errorTip:'소음 비교 실험에서는 마이크 방향과 음원 거리를 동일하게 유지하세요.'
+},
+thermistor:{
+principle:'NTC 서미스터 Steinhart-Hart 저항-온도 변환',
+classify:(m)=>m<15?'저온 구간':(m<35?'상온 구간':'가열/고온 구간'),
+outlierCause:'열접촉 불량 또는 자기발열 오차',
+errorTip:'방수온도계(DS18B20)와 교차 비교하여 아날로그 vs 디지털 센서 정밀도를 비교해보세요.'
+},
+potentiometer:{
+principle:'선형 가변저항 전압 분배 비율(0~100%)',
+classify:(m)=>m<33?'낮은 각도/위치 구간':(m<67?'중간 구간':'높은 각도/위치 구간'),
+outlierCause:'다이얼 회전 시 접촉 노이즈',
+errorTip:'각도-출력 선형성 검증이나 모터 속도 제어 입력 실험에 적합합니다.'
+},
+hall:{
+principle:'홀 효과(Hall Effect) 자기장 디지털 스위치(0: 감지 / 1: 미감지)',
+classify:(m)=>m<0.5?'자기장 감지(0) 비중 높음':'미감지(1) 대기 상태 중심',
+outlierCause:'자석 극성(N/S) 반전 또는 감지 거리 이탈',
+errorTip:'자석의 극성과 접근 거리를 일정하게 유지하며 통과 주기를 측정하세요.'
+},
+dust_pm25:{
+principle:'레이저 산란 방식 UART 초미세먼지(PM2.5) 측정',
+classify:(m)=>m<=15?'좋음(0~15)':(m<=35?'보통(16~35)':(m<=75?'나쁨(36~75)':'매우 나쁨(76+)')),
+outlierCause:'급격한 기류 변화 또는 흡입구 먼지 축적',
+errorTip:'팬이 안정화될 수 있도록 전원 투입 후 30초 이상 예열한 뒤 측정하세요.'
+},
+co2_ppm:{
+principle:'비분산 적외선(NDIR) 이산화탄소 농도 측정(ppm)',
+classify:(m)=>m<600?'매우 쾌적(외기 수준)':(m<1000?'양호한 실내 공기':(m<1500?'환기 권장(1000~1500 ppm)':'고농도 CO2(즉시 환기 필요)')),
+outlierCause:'센서 근접 호흡(입김) 또는 환기 기류 급변',
+errorTip:'호흡이 직접 닿지 않는 책상 높이에서 측정하며 밀폐·환기 실험을 비교하세요.'
+}
+};
+
+const PAIR_SCIENCE_HINTS={
+'soil_moisture|water_level':'토양 수분과 수위 변화 간의 연동성(관수/배수 또는 지하수위 모형 실험)을 직접 검증하는 핵심 지표입니다.',
+'ds18b20|tds_water':'수온 변화에 따른 이온 이동도 및 TDS 용해도 변화를 확인할 수 있습니다.',
+'ds18b20|ph_sensor':'온도 변화에 따른 수용액의 이온화 평형 및 pH 전극 특성 변화를 분석할 수 있습니다.',
+'bme_pressure|bmp_altitude':'대기압과 고도는 물리적으로 강한 음의 상관관계(기압이 낮아질수록 고도 상승)를 가집니다.',
+'dht_temp|dht_hum':'밀폐 공간에서 기온이 상승하면 포화수증기압이 커져 상대습도가 낮아지는 경향을 보입니다.',
+'bh1750_lux|cds':'디지털 조도계(lux)와 아날로그 CdS(%) 센서의 선형성 및 감도 특성을 교차 검증할 수 있습니다.',
+'ds18b20|soil_moisture':'온도 상승에 따른 토양 수분 증발 속도(증발산) 관계를 탐구할 수 있습니다.'
+};
+
+function calcQuantile(sorted, q){
+if(!sorted.length)return 0;
+const pos=(sorted.length-1)*q;
+const base=Math.floor(pos);
+const rest=pos-base;
+return sorted[base+1]!==undefined?(sorted[base]+rest*(sorted[base+1]-sorted[base])):sorted[base];
+}
+
+function calcLinReg(xs, ys){
+const n=Math.min(xs.length, ys.length);
+if(n<2)return {slope:0,intercept:ys[0]||0,r2:0};
+let sx=0,sy=0,sxx=0,sxy=0,syy=0;
+for(let i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i];syy+=ys[i]*ys[i];}
+const denom=n*sxx-sx*sx;
+if(Math.abs(denom)<1e-12)return {slope:0,intercept:sy/n,r2:0};
+const slope=(n*sxy-sx*sy)/denom;
+const intercept=(sy-slope*sx)/n;
+const rNum=n*sxy-sx*sy;
+const rDen=Math.sqrt(Math.max(0,(n*sxx-sx*sx)*(n*syy-sy*sy)));
+const r=rDen>1e-12?(rNum/rDen):0;
+return {slope,intercept,r2:r*r};
+}
+
+function calcPearson(a, b){
+const n=Math.min(a.length,b.length);
+if(n<4)return null;
+let sa=0,sb=0;
+for(let i=0;i<n;i++){sa+=a[i];sb+=b[i];}
+const ma=sa/n,mb=sb/n;
+let num=0,da=0,db=0;
+for(let i=0;i<n;i++){
+const xa=a[i]-ma,xb=b[i]-mb;
+num+=xa*xb;da+=xa*xa;db+=xb*xb;
+}
+const den=Math.sqrt(da*db);
+if(den<1e-12)return 0;
+return Math.max(-1,Math.min(1,num/den));
+}
+
+function analyzeDataset(dataset){
+const times=dataset.times||[];
+const series=dataset.series||{};
+const sids=Object.keys(series).filter(k=>Array.isArray(series[k])&&series[k].length>=2);
+const duration=times.length>=2?Math.max(0,times[times.length-1]-times[0]):0;
+const results=[];
+let totalOutliers=0;
+let totalPoints=0;
+
+sids.forEach(sid=>{
+const vals=series[sid].map(Number).filter(v=>!isNaN(v));
+const n=vals.length;
+if(n<2)return;
+totalPoints+=n;
+const xs=times.length>=n?times.slice(times.length-n):vals.map((_,i)=>i*(dataset.interval||1));
+const sorted=[...vals].sort((a,b)=>a-b);
+const mean=vals.reduce((a,b)=>a+b,0)/n;
+const median=calcQuantile(sorted,0.5);
+const q1=calcQuantile(sorted,0.25);
+const q3=calcQuantile(sorted,0.75);
+const iqr=q3-q1;
+const variance=vals.reduce((acc,v)=>acc+(v-mean)*(v-mean),0)/n;
+const std=Math.sqrt(variance);
+const cv=Math.abs(mean)>1e-6?(std/Math.abs(mean)*100):0;
+const mn=sorted[0],mx=sorted[n-1],range=mx-mn;
+const reg=calcLinReg(xs,vals);
+
+// 주기적 진동(평균 교차 횟수) 판별
+let crossings=0;
+for(let i=1;i<n;i++){
+if((vals[i-1]-mean)*(vals[i]-mean)<0)crossings++;
+}
+const crossRatio=crossings/n;
+
+// 최대 순간 변화율(급변 시점)
+let maxRate=0,maxRateT=xs[0],maxRateDelta=0;
+const diffs=[];
+for(let i=1;i<n;i++){
+const dt=Math.max(0.05,xs[i]-xs[i-1]);
+const dv=vals[i]-vals[i-1];
+diffs.push(Math.abs(dv));
+const rate=Math.abs(dv)/dt;
+if(rate>maxRate){maxRate=rate;maxRateT=xs[i];maxRateDelta=dv;}
+}
+const sortedDiffs=[...diffs].sort((a,b)=>a-b);
+const medDiff=calcQuantile(sortedDiffs,0.5)||0.001;
+
+// 추세 유형 AI 판정
+let trendLabel='안정·평형 상태(Steady-State)';
+const netChange=vals[n-1]-vals[0];
+if(range<(Math.abs(mean)*0.015+0.05)){
+trendLabel='매우 안정된 정상 상태(Steady-State)';
+}else if(reg.r2>=0.65){
+trendLabel=reg.slope>0?'뚜렷한 선형 상승 추세':'뚜렷한 선형 하강 추세';
+}else if(crossRatio>=0.14&&reg.r2<0.35){
+trendLabel='주기적 진동·파동형 패턴';
+}else if(reg.r2>=0.25){
+trendLabel=reg.slope>0?'완만한 상승 경향(변동 동반)':'완만한 하강 경향(변동 동반)';
+}else{
+trendLabel=Math.abs(netChange)>std?(netChange>0?'비선형 상승 변동':'비선형 하강 변동'):'불규칙 변동 패턴';
+}
+
+// 하이브리드 이상치 탐지 (IQR 1.5x + Z-Score 2.5 + 순간 스파이크)
+const lowFence=q1-1.5*iqr;
+const highFence=q3+1.5*iqr;
+const outliers=[];
+for(let i=0;i<n;i++){
+const v=vals[i];
+const z=std>1e-9?((v-mean)/std):0;
+const isIqr=(iqr>1e-6)&&(v<lowFence||v>highFence);
+const isZ=Math.abs(z)>=2.5;
+const prevDv=i>0?Math.abs(v-vals[i-1]):0;
+const nextDv=i<n-1?Math.abs(vals[i+1]-v):0;
+const isSpike=(n>=6)&&(medDiff>1e-6)&&(prevDv>medDiff*5.0)&&(i===n-1||nextDv>medDiff*4.0)&&(Math.abs(v-median)>std*1.5);
+if(isIqr||isZ||isSpike){
+const reason=isSpike?'순간 스파이크 급변':(isIqr&&isZ?'IQR·Z-Score 동시 초과':(isZ?'Z-Score(>2.5σ) 이탈':'IQR 사분위 범위 이탈'));
+outliers.push({idx:i+1,t:xs[i],val:v,z:z,kind:v>=median?'상한 이상치':'하한 이상치',reason});
+}
+}
+totalOutliers+=outliers.length;
+
+const sMeta=(sensorsConfigData.sensors||[]).find(s=>s.id===sid)||{id:sid,name:sid,unit:'',port:'-'};
+const prof=SENSOR_SCIENCE_PROFILES[sid]||{
+principle:`${sMeta.name} 계측 신호 분석`,
+classify:(m)=>`평균 ${m.toFixed(2)} ${sMeta.unit||''} 수준에서 분포`,
+outlierCause:'외부 환경 교란, 배선 접촉 불량 또는 순간 노이즈 유입',
+errorTip:'동일 조건에서 2~3회 반복 측정하여 평균값과 재현성을 확인하세요.'
+};
+
+results.push({
+sid,name:sMeta.name,unit:sMeta.unit||'',port:sMeta.port||'-',
+n,mean,median,std,cv,min:mn,max:mx,range,q1,q3,iqr,
+slope:reg.slope,intercept:reg.intercept,r2:reg.r2,netChange,
+trendLabel,maxRate,maxRateT,maxRateDelta,outliers,
+domainStatus:prof.classify(mean,mn,mx),
+principle:prof.principle,outlierCause:prof.outlierCause,errorTip:prof.errorTip
+});
+});
+
+// 다중 센서 간 피어슨 상관관계 분석
+const correlations=[];
+for(let i=0;i<results.length;i++){
+for(let j=i+1;j<results.length;j++){
+const a=results[i],b=results[j];
+const r=calcPearson(series[a.sid].map(Number),series[b.sid].map(Number));
+if(r===null)continue;
+const ar=Math.abs(r);
+const strength=ar>=0.8?'매우 강한':(ar>=0.6?'강한':(ar>=0.35?'뚜렷한':(ar>=0.15?'약한':'거의 없는')));
+const dir=r>=0.15?'양(+)의 상관':(r<=-0.15?'음(-)의 상관':'무상관(독립)');
+const pairKey=[a.sid,b.sid].sort().join('|');
+correlations.push({
+a:a.name,b:b.name,r,strength,dir,
+hint:PAIR_SCIENCE_HINTS[pairKey]||(ar>=0.6?'두 물리량이 실험 과정에서 밀접하게 연동되어 변화했습니다.':'두 센서 간 직접적 선형 연동성은 낮거나 시간 지연이 존재합니다.')
+});
+}
+}
+
+const outlierRate=totalPoints>0?(totalOutliers/totalPoints*100):0;
+const minN=results.length?Math.min(...results.map(r=>r.n)):0;
+let grade='A',gradeDesc='매우 우수 (보고서 즉시 활용 가능)';
+if(minN<5||outlierRate>12){grade='C';gradeDesc='보통/재측정 권장 (샘플 부족 또는 이상치 다수)';}
+else if(minN<12||outlierRate>4){grade='B';gradeDesc='양호 (이상치 검토 후 보고서 활용 권장)';}
+
+return {source:dataset.source||'실험 데이터',duration,sampleCount:times.length,results,correlations,totalOutliers,outlierRate,grade,gradeDesc};
+}
+
+function buildLabReportMarkdown(an, customTitle){
+const nowStr=new Date().toLocaleString('ko-KR');
+const title=(customTitle||'').trim()||`과학실험 센서 데이터 AI 분석 보고서 (${an.source})`;
+let md=`# 🧪 ${title}\n`;
+md+=`- **분석 일시**: ${nowStr}\n`;
+md+=`- **분석 대상**: ${an.source} (총 ${an.sampleCount}샘플, 측정 시간 약 ${an.duration.toFixed(1)}초)\n`;
+md+=`- **데이터 신뢰도 등급**: **${an.grade}등급** — ${an.gradeDesc} (감지된 이상치 총 ${an.totalOutliers}건, ${an.outlierRate.toFixed(1)}%)\n\n`;
+
+md+=`## 1. 기초 통계량 요약\n`;
+md+=`| 센서명 | 단위 | 샘플(N) | 평균 | 중앙값 | 표준편차(σ) | 최소 | 최대 | 추세(R²) |\n`;
+md+=`| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |\n`;
+an.results.forEach(r=>{
+md+=`| ${r.name} | ${r.unit||'-'} | ${r.n} | ${r.mean.toFixed(2)} | ${r.median.toFixed(2)} | ${r.std.toFixed(2)} | ${r.min.toFixed(2)} | ${r.max.toFixed(2)} | ${r.trendLabel} (${r.r2.toFixed(2)}) |\n`;
+});
+
+md+=`\n## 2. 센서 특성 기반 세부 결과 분석\n`;
+an.results.forEach((r,idx)=>{
+md+=`### 2.${idx+1} ${r.name} (${r.port} 포트)\n`;
+md+=`- **측정 원리 및 구간 판정**: ${r.principle} → 측정 기간 평균값(${r.mean.toFixed(2)} ${r.unit})은 **${r.domainStatus}**에 해당합니다.\n`;
+md+=`- **변화 특성 및 회귀 분석**: 전체 구간에서 **${r.trendLabel}**을 보였으며, 순변화량은 ${r.netChange>=0?'+':''}${r.netChange.toFixed(2)} ${r.unit}(회귀 기울기: ${r.slope>=0?'+':''}${r.slope.toFixed(4)} ${r.unit}/초, 결정계수 R²=${r.r2.toFixed(3)})입니다.\n`;
+md+=`- **최대 급변 시점**: 실험 시작 후 약 **${r.maxRateT.toFixed(1)}초** 부근에서 가장 빠른 변화(${r.maxRateDelta>=0?'+':''}${r.maxRateDelta.toFixed(2)} ${r.unit})가 관측되었습니다.\n`;
+if(r.outliers.length>0){
+const topO=r.outliers.slice(0,4).map(o=>`${o.t.toFixed(1)}초(${o.val.toFixed(2)}${r.unit}, ${o.reason})`).join(', ');
+md+=`- **이상치(Outlier) 진단**: 총 **${r.outliers.length}건** 감지 [${topO}${r.outliers.length>4?' 외':''}]. 추정 원인: ${r.outlierCause}.\n`;
+}else{
+md+=`- **이상치(Outlier) 진단**: 통계적 이상치(IQR·Z-Score)가 감지되지 않아 신호 품질이 안정적입니다.\n`;
+}
+md+=`- **보고서 오차 개선 팁**: ${r.errorTip}\n\n`;
+});
+
+if(an.correlations.length>0){
+md+=`## 3. 다중 센서 간 상관관계 분석\n`;
+an.correlations.forEach(c=>{
+md+=`- **${c.a} ↔ ${c.b}**: 피어슨 상관계수 **r = ${c.r>=0?'+':''}${c.r.toFixed(3)}** (${c.strength} ${c.dir}) — ${c.hint}\n`;
+});
+md+=`\n`;
+}
+
+md+=`## ${an.correlations.length>0?'4':'3'}. 실험보고서 고찰(Discussion) 초안\n`;
+const mainR=an.results[0];
+md+=`본 실험에서는 라즈베리파이 피코 2W MBL 장치를 이용해 ${an.results.map(r=>r.name).join(', ')} 데이터를 약 ${an.duration.toFixed(1)}초 동안 수집·분석하였다. `;
+if(mainR){
+md+=`주요 측정 항목인 ${mainR.name}은(는) 평균 ${mainR.mean.toFixed(2)} ${mainR.unit}(표준편차 ±${mainR.std.toFixed(2)})을 기록하며 '${mainR.trendLabel}' 특성을 나타냈고, 이는 '${mainR.domainStatus}' 구간에 해당한다. `;
+}
+if(an.totalOutliers>0){
+md+=`분석 과정에서 총 ${an.totalOutliers}건의 이상치가 탐지되었으나, 이는 측정 중 센서 접촉 변화나 주변 환경 교란에 의한 일시적 오차로 판단되므로 중앙값(Median)과 추세선을 함께 해석하여 결론의 신뢰도를 높였다. `;
+}else{
+md+=`전체 수집 구간에서 통계적 이상치가 발견되지 않아 측정 데이터의 재현성과 신뢰도(${an.grade}등급)가 우수함을 확인하였다. `;
+}
+if(an.correlations.length>0){
+const strong=an.correlations.find(c=>Math.abs(c.r)>=0.6);
+if(strong)md+=`특히 ${strong.a}와(과) ${strong.b} 사이에서 상관계수 r=${strong.r.toFixed(2)}의 ${strong.strength} ${strong.dir}가 확인되어 두 변인의 인과·연동 관계를 정량적으로 입증할 수 있었다. `;
+}
+md+=`향후 동일한 조건에서 반복 측정 및 변인 통제를 추가한다면 더욱 정밀한 과학적 모델링이 가능할 것이다.\n`;
+return md;
+}
+
+function renderAiAnalysisModal(an){
+document.getElementById('aiSourceLabel').textContent=`📊 분석 대상: ${an.source}`;
+document.getElementById('aiKpiGrid').innerHTML=`
+<div class="ai-kpi"><div class="ai-kpi-label">분석 센서 채널</div><div class="ai-kpi-val">${an.results.length}종</div></div>
+<div class="ai-kpi"><div class="ai-kpi-label">수집 샘플 / 시간</div><div class="ai-kpi-val">${an.sampleCount}점 · ${an.duration.toFixed(1)}s</div></div>
+<div class="ai-kpi"><div class="ai-kpi-label">감지된 이상치</div><div class="ai-kpi-val" style="color:${an.totalOutliers>0?'#b83842':'#146c48'}">${an.totalOutliers}건 (${an.outlierRate.toFixed(1)}%)</div></div>
+<div class="ai-kpi"><div class="ai-kpi-label">데이터 신뢰도</div><div class="ai-kpi-val"><span class="grade-pill grade-${an.grade}">${an.grade}등급</span></div></div>
+`;
+
+document.getElementById('aiSensorCards').innerHTML=an.results.map(r=>{
+const outHtml=r.outliers.length>0
+?`<div class="ai-outlier-box"><b>⚠️ 이상치 ${r.outliers.length}건 감지:</b> ${r.outliers.slice(0,5).map(o=>`[${o.t.toFixed(1)}s: ${o.val.toFixed(2)}${r.unit} (${o.reason})]`).join(' · ')}<br><b>🔎 추정 원인:</b> ${r.outlierCause}</div>`
+:`<div class="ai-outlier-ok">✅ 통계적 이상치(IQR / Z-Score) 없음 — 안정적인 센서 계측 품질입니다.</div>`;
+return `<div class="ai-sensor-card">
+<div class="ai-sensor-head">
+<strong style="font-size:0.9rem">📌 ${r.name} <span style="font-size:0.74rem;color:var(--ink2)">(${r.port} · ${r.unit||'무단위'})</span></strong>
+<span class="kit-tag">${r.trendLabel}</span>
+</div>
+<table class="ai-stat-table">
+<thead><tr><th>샘플(N)</th><th>평균</th><th>중앙값</th><th>표준편차(σ)</th><th>변동계수(CV)</th><th>최소 ~ 최대</th><th>회귀 기울기 (R²)</th></tr></thead>
+<tbody><tr>
+<td>${r.n}</td><td><b>${r.mean.toFixed(2)}</b></td><td>${r.median.toFixed(2)}</td><td>${r.std.toFixed(2)}</td><td>${r.cv.toFixed(1)}%</td><td>${r.min.toFixed(2)} ~ ${r.max.toFixed(2)}</td><td>${r.slope>=0?'+':''}${r.slope.toFixed(3)}/s (${r.r2.toFixed(2)})</td>
+</tr></tbody>
+</table>
+<ul class="ai-insight-list">
+<li><b>센서 특성 판정:</b> ${r.domainStatus} <i>(${r.principle})</i></li>
+<li><b>최대 변화 구간:</b> 약 <b>${r.maxRateT.toFixed(1)}초</b> 시점에서 순간 변화 <b>${r.maxRateDelta>=0?'+':''}${r.maxRateDelta.toFixed(2)} ${r.unit}</b> 발생</li>
+<li><b>실험보고서 팁:</b> ${r.errorTip}</li>
+</ul>
+${outHtml}
+</div>`;
+}).join('');
+
+const corrSec=document.getElementById('aiCorrSection');
+if(an.correlations.length>0){
+corrSec.style.display='block';
+document.getElementById('aiCorrBox').innerHTML=an.correlations.map(c=>`<div>• <b>${c.a} ↔ ${c.b}</b>: <b>r = ${c.r>=0?'+':''}${c.r.toFixed(3)}</b> (${c.strength} ${c.dir}) — ${c.hint}</div>`).join('');
+}else{
+corrSec.style.display='none';
+}
+
+refreshAiReportText();
+}
+
+function refreshAiReportText(){
+if(!lastAiAnalysis)return;
+const title=document.getElementById('aiExpTitle')?document.getElementById('aiExpTitle').value:'';
+document.getElementById('aiReportText').value=buildLabReportMarkdown(lastAiAnalysis,title);
+}
+
+function openAiAnalysis(mode='live'){
+let ds=null;
+if(mode==='live'){
+const hasSession=sessionLog.times.length>=3&&Object.keys(sessionLog.series).some(k=>sessionLog.series[k].length>=3);
+if(hasSession){
+ds=sessionLog;
+}else{
+// 차트에 남아있는 데이터라도 fallback 활용
+const chartSeries={};
+let maxLen=0;
+for(let id in chart.datasets){
+if(chart.datasets[id].data.length>=3){
+chartSeries[id]=[...chart.datasets[id].data];
+maxLen=Math.max(maxLen,chartSeries[id].length);
+}
+}
+if(maxLen>=3){
+ds={source:'현재 차트 버퍼',interval:1.0,times:Array.from({length:maxLen},(_,i)=>i),series:chartSeries};
+}
+}
+}
+if(!ds){
+toast('⚠️ 분석할 데이터가 부족합니다. 먼저 [▶ 실험 수집 시작]으로 3개 이상 측정하거나 저장된 CSV 파일의 [🤖 AI 분석]을 눌러주세요.','error');
+return;
+}
+lastAiDataset=ds;
+lastAiAnalysis=analyzeDataset(ds);
+if(lastAiAnalysis.results.length===0){
+toast('⚠️ 분석 가능한 수치 센서 데이터가 없습니다.','error');
+return;
+}
+try{
+const savedKey=localStorage.getItem('howlab_gemini_key_v1')||'';
+const keyEl=document.getElementById('geminiApiKeyInput');
+if(keyEl&&savedKey&&!keyEl.value)keyEl.value=savedKey;
+}catch(e){}
+renderAiAnalysisModal(lastAiAnalysis);
+document.getElementById('aiAnalysisModal').classList.add('open');
+playSfx('quest');
+completeQuest('csv',15);
+}
+
+function rerunAiAnalysis(){
+if(!lastAiDataset)return;
+lastAiAnalysis=analyzeDataset(lastAiDataset);
+renderAiAnalysisModal(lastAiAnalysis);
+playSfx('click');
+toast('🤖 AI 자료분석을 최신 데이터로 갱신했습니다','success');
+}
+
+function closeAiModal(){
+document.getElementById('aiAnalysisModal').classList.remove('open');
+}
+
+function parseCsvToDataset(csvText, filename){
+const lines=csvText.trim().split(/\r?\n/).filter(l=>l.trim());
+if(lines.length<4)return null;
+const headers=lines[0].split(',').map(h=>h.trim());
+const times=[],series={};
+for(let c=1;c<headers.length;c++)series[headers[c]]=[];
+for(let i=1;i<lines.length;i++){
+const cols=lines[i].split(',');
+const tVal=parseFloat(cols[0]);
+times.push(isNaN(tVal)?(i-1):tVal);
+for(let c=1;c<headers.length;c++){
+const v=parseFloat(cols[c]);
+if(!isNaN(v))series[headers[c]].push(v);
+}
+}
+return {source:`CSV 파일: ${filename}`,interval:1.0,times,series};
+}
+
+async function analyzeCsvFile(filename){
+toast(`🤖 [${filename}] CSV 데이터를 불러와 AI 분석 중...`,'idle');
+let csvText='';
+if(isDemoMode){
+csvText=mockState.fileContents['/data/'+filename]||
+`time_s,water_level,soil_moisture,ds18b20\n0.0,32.1,28.4,22.1\n1.0,38.5,30.2,22.2\n2.0,45.0,33.8,22.3\n3.0,52.4,37.1,22.4\n4.0,94.2,40.5,22.5\n5.0,61.0,44.2,22.6\n6.0,67.8,48.0,22.7\n7.0,73.5,51.6,22.8\n8.0,79.2,55.1,22.9`;
+}else{
+try{
+const r=await fetch('/api/file/'+encodeURIComponent(filename));
+if(!r.ok)throw new Error('HTTP '+r.status);
+csvText=await r.text();
+}catch(e){
+toast('CSV 파일 읽기 실패: '+e.message,'error');
+return;
+}
+}
+const ds=parseCsvToDataset(csvText,filename);
+if(!ds){toast('분석할 데이터 행이 부족한 CSV 파일입니다(최소 3행 이상 필요)','error');return;}
+lastAiDataset=ds;
+lastAiAnalysis=analyzeDataset(ds);
+renderAiAnalysisModal(lastAiAnalysis);
+document.getElementById('aiAnalysisModal').classList.add('open');
+playSfx('quest');
+}
+
+async function copyAiReport(){
+const ta=document.getElementById('aiReportText');
+if(!ta)return;
+try{
+if(navigator.clipboard&&window.isSecureContext){
+await navigator.clipboard.writeText(ta.value);
+}else{
+ta.select();
+document.execCommand('copy');
+}
+playSfx('quest');
+toast('📋 실험보고서 분석 자료가 클립보드에 복사되었습니다!','success');
+}catch(e){
+ta.select();
+toast('텍스트가 선택되었습니다. Ctrl+C로 복사하세요.','idle');
+}
+}
+
+function downloadAiReportMd(){
+const ta=document.getElementById('aiReportText');
+if(!ta)return;
+const blob=new Blob([ta.value],{type:'text/markdown;charset=utf-8'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+const ts=new Date().toISOString().replace(/[:.T-]/g,'').slice(0,14);
+a.href=url;a.download=`howlab_ai_report_${ts}.md`;
+document.body.appendChild(a);a.click();document.body.removeChild(a);
+URL.revokeObjectURL(url);
+playSfx('quest');
+toast('📄 AI 분석 보고서(.md)를 다운로드했습니다','success');
+}
+
+function printAiReport(){
+const ta=document.getElementById('aiReportText');
+if(!ta)return;
+const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const w=window.open('','_blank','width=820,height=900');
+if(!w){toast('팝업 차단을 해제한 뒤 다시 인쇄를 눌러주세요','error');return;}
+w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>하우랩 AI 실험보고서 분석자료</title><style>body{font-family:'Malgun Gothic',sans-serif;padding:28px;color:#222;line-height:1.65}h1{font-size:1.35rem;border-bottom:2px solid #222;padding-bottom:8px}pre{white-space:pre-wrap;font-family:'Malgun Gothic',sans-serif;font-size:0.95rem;background:#faf7f0;padding:18px;border:1px solid #ccc;border-radius:8px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="margin-bottom:12px"><button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer">🖨️ 인쇄 / PDF 저장</button></div><pre>${esc(ta.value)}</pre></body></html>`);
+w.document.close();
+}
+
+async function runGeminiDeepAnalysis(){
+if(!lastAiAnalysis){toast('먼저 AI 자료분석을 실행하세요','error');return;}
+const keyEl=document.getElementById('geminiApiKeyInput');
+const apiKey=(keyEl?keyEl.value:'').trim();
+if(!apiKey){toast('Gemini API Key를 입력하세요 (오프라인 기본 AI 분석은 이미 상단에 완료되어 있습니다)','error');return;}
+try{localStorage.setItem('howlab_gemini_key_v1',apiKey);}catch(e){}
+const btn=document.getElementById('btnGeminiDeep');
+if(btn){btn.disabled=true;btn.textContent='✨ Gemini 분석 중...';}
+try{
+const compact={
+source:lastAiAnalysis.source,
+duration_s:lastAiAnalysis.duration,
+samples:lastAiAnalysis.sampleCount,
+grade:lastAiAnalysis.grade,
+sensors:lastAiAnalysis.results.map(r=>({
+name:r.name,unit:r.unit,mean:+r.mean.toFixed(2),median:+r.median.toFixed(2),
+std:+r.std.toFixed(2),min:+r.min.toFixed(2),max:+r.max.toFixed(2),
+slope_per_s:+r.slope.toFixed(4),r2:+r.r2.toFixed(3),trend:r.trendLabel,
+domain:r.domainStatus,outliers:r.outliers.slice(0,5)
+})),
+correlations:lastAiAnalysis.correlations
+};
+const prompt=`당신은 중고등 과학실험(MBL) 전문 지도교사입니다. 아래 라즈베리파이 피코 2W 센서 실험 통계 JSON을 바탕으로, 학생이 과학 실험보고서의 '결과 해석 및 고찰'에 바로 참고·인용할 수 있도록 한국어 마크다운으로 간결하고 깊이 있게 작성해주세요.\n포함 항목: 1) 물리·화학적 현상 심화 해석 2) 이상치·오차의 실험적 원인 분석 3) 심화 후속 탐구 아이디어 2가지.\n데이터:\n${JSON.stringify(compact)}`;
+const resp=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+});
+if(!resp.ok)throw new Error('HTTP '+resp.status+' (API 키 또는 인터넷 연결 확인)');
+const j=await resp.json();
+const aiTxt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts?j.candidates[0].content.parts.map(p=>p.text).join('\n'):'';
+if(!aiTxt)throw new Error('응답 텍스트가 비어 있습니다');
+const ta=document.getElementById('aiReportText');
+ta.value=ta.value.trim()+`\n\n---\n\n## ✨ Gemini AI 심화 탐구 고찰\n${aiTxt.trim()}\n`;
+ta.scrollTop=ta.scrollHeight;
+playSfx('levelup');
+toast('✨ Gemini AI 심화 고찰이 보고서 하단에 추가되었습니다!','success');
+}catch(e){
+toast('온라인 Gemini 연결 불가(단독 AP 오프라인 환경이거나 API 키 오류): '+e.message,'error');
+}finally{
+if(btn){btn.disabled=false;btn.textContent='✨ Gemini 심화 고찰 추가';}
+}
+}
+
+// ── v3.0 시스템 헬스 텔레메트리 폴링 ──
+async function loadSystemHealth(){
+const res=await api('/api/status');
+const el=document.getElementById('healthBadge');
+if(!el||!res)return;
+const mem=res.free_mem_str||'--';
+const sc=res.sensor_count||(sensorsConfigData.sensors||[]).length||24;
+const rc=res.active_rules!==undefined?res.active_rules:0;
+el.textContent=`🧠 RAM ${mem} · 센서 ${sc}종 · 규칙 ${rc}개`;
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
 setDemoMode(isDemoMode);
-loadSensorsConfig();
+loadSoundPref();
+restoreSectionState();
+loadGameState();
+loadSensorsConfig().then(()=>{loadRules();loadSystemHealth();});
+loadActuatorStatus();
 loadFiles();
 loadFsTree('/');
+setInterval(loadSystemHealth,10000);
 });
 </script>
 </body>

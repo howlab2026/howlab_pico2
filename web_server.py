@@ -16,11 +16,19 @@ import gc
 
 
 class WebServer:
-    """비동기 HTTP 웹 서버"""
+    """비동기 HTTP 웹 서버 (v3.0: IF-THEN 스마트 자동화 규칙 엔진 및 IDE 보호 포함)"""
 
-    def __init__(self, sensor_mgr, data_logger, host='0.0.0.0', port=80):
+    PROTECTED_FILES = (
+        'main.py', 'web_server.py', 'sensor_manager.py',
+        'actuator_manager.py', 'data_logger.py', 'drivers.py',
+        'secrets.py', 'www/index.html'
+    )
+
+    def __init__(self, sensor_mgr, data_logger, host='0.0.0.0', port=80, actuator_mgr=None, net_info=None):
         self.sensor_mgr = sensor_mgr
         self.data_logger = data_logger
+        self.actuator_mgr = actuator_mgr
+        self.net_info = net_info or {'mode': 'ap', 'ssid': 'howlab_mbl_ap001', 'ip': '192.168.4.1'}
         self.host = host
         self.port = port
         self.sampling_interval = 1.0  # 초
@@ -28,6 +36,42 @@ class WebServer:
         self.latest_data = {}
         self._collect_task = None
         self._data_count = 0
+        self._last_lcd_ms = 0
+        self._boot_ticks = time.ticks_ms()
+
+        # v3.0 IF-THEN 스마트 자동 제어 규칙 목록 & 최근 트리거 이벤트
+        self.rules = [
+            {
+                'id': 'rule_water_high',
+                'name': '만수/침수 경보 (수위 > 80%)',
+                'sensor_id': 'water_level',
+                'op': '>',
+                'threshold': 80.0,
+                'action': 'buzzer_beep',
+                'action_val': 2,
+                'auto_revert': False,
+                'cooldown_s': 4.0,
+                'enabled': False,
+                '_active': False,
+                '_last_ms': 0
+            },
+            {
+                'id': 'rule_soil_dry',
+                'name': '자동 관수 펌프 (토양수분 < 30%)',
+                'sensor_id': 'soil_moisture',
+                'op': '<',
+                'threshold': 30.0,
+                'action': 'motor_a_on',
+                'action_val': 70,
+                'auto_revert': True,
+                'cooldown_s': 3.0,
+                'enabled': False,
+                '_active': False,
+                '_last_ms': 0
+            }
+        ]
+        self._rule_events = []
+        self._rule_seq = 1
 
     async def start(self):
         """서버 시작"""
@@ -149,6 +193,42 @@ class WebServer:
 
         elif path == '/api/sensor/select' and method == 'POST':
             await self._api_sensor_select(writer, body)
+
+        elif path == '/api/sensor/calibrate' and method == 'POST':
+            await self._api_sensor_calibrate(writer, body)
+
+        elif path == '/api/i2c/scan':
+            await self._api_i2c_scan(writer)
+
+        elif path == '/api/actuators/status':
+            await self._api_actuators_status(writer)
+
+        elif path == '/api/actuator/buzzer' and method == 'POST':
+            await self._api_actuator_buzzer(writer, body)
+
+        elif path == '/api/actuator/led' and method == 'POST':
+            await self._api_actuator_led(writer, body)
+
+        elif path == '/api/actuator/motor' and method == 'POST':
+            await self._api_actuator_motor(writer, body)
+
+        elif path == '/api/actuator/lcd' and method == 'POST':
+            await self._api_actuator_lcd(writer, body)
+
+        elif path == '/api/rules':
+            await self._api_rules_list(writer)
+
+        elif path == '/api/rules/add' and method == 'POST':
+            await self._api_rules_add(writer, body)
+
+        elif path == '/api/rules/delete' and method == 'POST':
+            await self._api_rules_delete(writer, body)
+
+        elif path == '/api/rules/toggle' and method == 'POST':
+            await self._api_rules_toggle(writer, body)
+
+        elif path == '/api/rules/preset' and method == 'POST':
+            await self._api_rules_preset(writer, body)
 
         elif path == '/api/start' and method == 'POST':
             await self._api_start(writer, body)
@@ -335,13 +415,345 @@ class WebServer:
         })
 
     async def _api_live_data(self, writer):
-        """실시간 데이터 반환"""
+        """실시간 데이터, 실물 하드웨어 감지 상태 및 자동 제어 이벤트 반환"""
         await self._send_json(writer, {
             'data': self.latest_data,
+            'hw_live': self.sensor_mgr.get_hw_live_map(),
             'collecting': self.is_collecting,
             'interval': self.sampling_interval,
-            'count': self._data_count
+            'count': self._data_count,
+            'rule_events': self._rule_events[:8]
         })
+
+    async def _api_i2c_scan(self, writer):
+        """I2C0 / I2C1 버스 실시간 스캔"""
+        try:
+            buses = self.sensor_mgr.scan_i2c_all()
+            await self._send_json(writer, {'ok': True, 'buses': buses})
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_sensor_calibrate(self, writer, body):
+        """센서 보정 (pH 기준보정, BMP280 고도 0m 보정, 포토인터럽터 리셋)"""
+        try:
+            params = json.loads(body) if body else {}
+            sid = params.get('sensor_id') or params.get('id')
+            ok, msg = self.sensor_mgr.calibrate(sid, params)
+            await self._send_json(writer, {
+                'ok': ok,
+                'msg': msg,
+                'calibration': self.sensor_mgr.get_sensors_config().get('calibration', {})
+            })
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_actuators_status(self, writer):
+        """출력 장치(부저/LED/모터/LCD) 상태 조회"""
+        if not self.actuator_mgr:
+            await self._send_json(writer, {'ok': False, 'msg': '액추에이터 모듈 비활성'})
+            return
+        res = self.actuator_mgr.get_status()
+        res['ok'] = True
+        await self._send_json(writer, res)
+
+    async def _api_actuator_buzzer(self, writer, body):
+        """액티브 부저(ONE005) 제어"""
+        if not self.actuator_mgr:
+            await self._send_error(writer, 400, '액추에이터 모듈 없음')
+            return
+        try:
+            p = json.loads(body) if body else {}
+            res = self.actuator_mgr.set_buzzer(
+                state=p.get('on'),
+                port=p.get('port'),
+                beep_ms=p.get('beep_ms', 0),
+                repeat=p.get('repeat', 1)
+            )
+            await self._send_json(writer, res)
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_actuator_led(self, writer, body):
+        """10mm 녹색 LED(KE0146) ON/OFF 및 PWM 밝기 제어"""
+        if not self.actuator_mgr:
+            await self._send_error(writer, 400, '액추에이터 모듈 없음')
+            return
+        try:
+            p = json.loads(body) if body else {}
+            res = self.actuator_mgr.set_led(
+                on=p.get('on'),
+                brightness=p.get('brightness'),
+                port=p.get('port')
+            )
+            await self._send_json(writer, res)
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_actuator_motor(self, writer, body):
+        """Maker Drive 듀얼 H-Bridge 모터 드라이버 제어"""
+        if not self.actuator_mgr:
+            await self._send_error(writer, 400, '액추에이터 모듈 없음')
+            return
+        try:
+            p = json.loads(body) if body else {}
+            if p.get('stop_all'):
+                res = self.actuator_mgr.stop_all_motors()
+            else:
+                res = self.actuator_mgr.set_motor(
+                    channel=p.get('channel', 'a'),
+                    speed=p.get('speed', 0),
+                    port=p.get('port')
+                )
+            await self._send_json(writer, res)
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_actuator_lcd(self, writer, body):
+        """ILI9341 2.4인치 TFT LCD 제어"""
+        if not self.actuator_mgr:
+            await self._send_error(writer, 400, '액추에이터 모듈 없음')
+            return
+        try:
+            p = json.loads(body) if body else {}
+            action = p.get('action', 'status')
+            if action == 'init':
+                res = self.actuator_mgr.init_lcd()
+            elif action == 'network':
+                res = self.actuator_mgr.show_lcd_network()
+            elif action == 'message':
+                res = self.actuator_mgr.show_lcd_message(
+                    title=p.get('title', 'HOWLAB LAB'),
+                    text=p.get('text', '')
+                )
+            elif action == 'clear':
+                res = self.actuator_mgr.clear_lcd()
+            elif action == 'auto_update':
+                self.actuator_mgr.lcd_auto_update = bool(p.get('enabled', False))
+                if self.actuator_mgr.lcd_auto_update and not self.actuator_mgr.lcd_ready:
+                    self.actuator_mgr.init_lcd()
+                res = {'ok': True, 'auto_update': self.actuator_mgr.lcd_auto_update}
+            elif action == 'push_live':
+                if not self.actuator_mgr.lcd_ready:
+                    self.actuator_mgr.init_lcd()
+                ok = self.actuator_mgr.show_lcd_sensors(self.sensor_mgr, self.latest_data)
+                res = {'ok': ok}
+            else:
+                res = {'ok': True, 'lcd': self.actuator_mgr.get_status()['lcd']}
+            await self._send_json(writer, res)
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    # ── v3.0 스마트 자동 제어(IF-THEN) 규칙 엔진 ──
+
+    def _public_rules(self):
+        out = []
+        for r in self.rules:
+            out.append({
+                'id': r['id'],
+                'name': r['name'],
+                'sensor_id': r['sensor_id'],
+                'op': r['op'],
+                'threshold': r['threshold'],
+                'action': r['action'],
+                'action_val': r.get('action_val', 70),
+                'auto_revert': bool(r.get('auto_revert', True)),
+                'cooldown_s': float(r.get('cooldown_s', 3.0)),
+                'enabled': bool(r.get('enabled', True)),
+                'active': bool(r.get('_active', False))
+            })
+        return out
+
+    def _record_rule_event(self, rule, val, msg):
+        ev = {
+            'rule_id': rule['id'],
+            'name': rule['name'],
+            'sensor_id': rule['sensor_id'],
+            'value': round(float(val), 2) if isinstance(val, (int, float)) else val,
+            'msg': msg,
+            'uptime_s': round(time.ticks_diff(time.ticks_ms(), self._boot_ticks) / 1000.0, 1)
+        }
+        self._rule_events.insert(0, ev)
+        if len(self._rule_events) > 15:
+            self._rule_events = self._rule_events[:15]
+
+    def _eval_rule_cond(self, val, op, threshold):
+        if op == '>': return val > threshold
+        if op == '>=': return val >= threshold
+        if op == '<': return val < threshold
+        if op == '<=': return val <= threshold
+        return False
+
+    def _exec_rule_action(self, action, action_val, revert=False, label=''):
+        if not self.actuator_mgr:
+            return '시뮬 동작 완료'
+        try:
+            if action == 'buzzer_beep':
+                if not revert:
+                    cnt = max(1, min(3, int(action_val or 2)))
+                    self.actuator_mgr.set_buzzer(beep_ms=100, repeat=cnt)
+                    return '부저 {}회 경보'.format(cnt)
+            elif action == 'buzzer_on':
+                self.actuator_mgr.set_buzzer(state=(not revert))
+                return '부저 {}'.format('OFF(복귀)' if revert else 'ON')
+            elif action == 'led_on':
+                if revert:
+                    self.actuator_mgr.set_led(on=False)
+                    return '녹색 LED OFF(복귀)'
+                bright = max(10, min(100, int(action_val or 100)))
+                self.actuator_mgr.set_led(on=True, brightness=bright)
+                return '녹색 LED {}% ON'.format(bright)
+            elif action == 'led_off':
+                self.actuator_mgr.set_led(on=revert)
+                return '녹색 LED {}'.format('ON(복귀)' if revert else 'OFF')
+            elif action == 'motor_a_on':
+                spd = 0 if revert else max(-100, min(100, int(action_val or 70)))
+                self.actuator_mgr.set_motor('a', spd)
+                return '모터A {}%{}'.format(spd, '(자동정지)' if revert else '')
+            elif action == 'motor_b_on':
+                spd = 0 if revert else max(-100, min(100, int(action_val or 70)))
+                self.actuator_mgr.set_motor('b', spd)
+                return '모터B {}%{}'.format(spd, '(자동정지)' if revert else '')
+            elif action == 'motor_stop':
+                if not revert:
+                    self.actuator_mgr.stop_all_motors()
+                    return '전체 모터 정지'
+            elif action == 'lcd_alert':
+                if not revert and self.actuator_mgr.lcd_ready:
+                    self.actuator_mgr.show_lcd_message('RULE ALERT', label or 'THRESHOLD HIT')
+                    return 'LCD 경보 출력'
+        except Exception as e:
+            return '제어 오류: {}'.format(e)
+        return ''
+
+    def evaluate_rules(self, data):
+        """수집 데이터에 대해 활성화된 IF-THEN 규칙 실시간 평가"""
+        if not data or not self.rules:
+            return
+        now = time.ticks_ms()
+        for r in self.rules:
+            if not r.get('enabled'):
+                continue
+            sid = r.get('sensor_id')
+            if sid not in data or data[sid] is None:
+                continue
+            try:
+                val = float(data[sid])
+                th = float(r.get('threshold', 0))
+            except (ValueError, TypeError):
+                continue
+
+            matched = self._eval_rule_cond(val, r.get('op', '>'), th)
+            cd_ms = int(float(r.get('cooldown_s', 3.0)) * 1000)
+
+            if matched:
+                if (not r.get('_active')) or (
+                    r.get('action') in ('buzzer_beep', 'lcd_alert')
+                    and time.ticks_diff(now, r.get('_last_ms', 0)) >= cd_ms
+                ):
+                    r['_active'] = True
+                    r['_last_ms'] = now
+                    msg = self._exec_rule_action(
+                        r.get('action'), r.get('action_val', 70),
+                        revert=False,
+                        label='{} {:.1f}'.format(sid.upper()[:8], val)
+                    )
+                    if msg:
+                        self._record_rule_event(r, val, '발동: ' + msg)
+            else:
+                if r.get('_active'):
+                    r['_active'] = False
+                    if r.get('auto_revert', True):
+                        msg = self._exec_rule_action(
+                            r.get('action'), r.get('action_val', 70), revert=True
+                        )
+                        if msg:
+                            self._record_rule_event(r, val, '해제: ' + msg)
+
+    async def _api_rules_list(self, writer):
+        """자동 제어 규칙 목록 및 이벤트 반환"""
+        await self._send_json(writer, {
+            'ok': True,
+            'rules': self._public_rules(),
+            'events': self._rule_events[:10]
+        })
+
+    async def _api_rules_add(self, writer, body):
+        """자동 제어 규칙 추가"""
+        try:
+            p = json.loads(body) if body else {}
+            if len(self.rules) >= 12:
+                await self._send_error(writer, 400, '규칙은 최대 12개까지 등록할 수 있습니다')
+                return
+            sid = p.get('sensor_id', '')
+            if sid not in self.sensor_mgr.SENSORS:
+                await self._send_error(writer, 400, '유효하지 않은 센서 ID입니다')
+                return
+            op = p.get('op', '>')
+            if op not in ('>', '>=', '<', '<='):
+                op = '>'
+            rid = 'rule_{}'.format(self._rule_seq)
+            self._rule_seq += 1
+            rule = {
+                'id': rid,
+                'name': p.get('name') or '{} {} {}'.format(sid, op, p.get('threshold', 50)),
+                'sensor_id': sid,
+                'op': op,
+                'threshold': float(p.get('threshold', 50.0)),
+                'action': p.get('action', 'buzzer_beep'),
+                'action_val': int(p.get('action_val', 70)),
+                'auto_revert': bool(p.get('auto_revert', True)),
+                'cooldown_s': max(1.0, min(60.0, float(p.get('cooldown_s', 3.0)))),
+                'enabled': bool(p.get('enabled', True)),
+                '_active': False,
+                '_last_ms': 0
+            }
+            self.rules.append(rule)
+            await self._send_json(writer, {'ok': True, 'id': rid, 'rules': self._public_rules()})
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_rules_delete(self, writer, body):
+        """자동 제어 규칙 삭제"""
+        try:
+            p = json.loads(body) if body else {}
+            rid = p.get('id', '')
+            self.rules = [r for r in self.rules if r['id'] != rid]
+            await self._send_json(writer, {'ok': True, 'rules': self._public_rules()})
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_rules_toggle(self, writer, body):
+        """자동 제어 규칙 활성/비활성 전환"""
+        try:
+            p = json.loads(body) if body else {}
+            rid = p.get('id', '')
+            for r in self.rules:
+                if r['id'] == rid:
+                    r['enabled'] = bool(p.get('enabled', not r['enabled']))
+                    if not r['enabled']:
+                        r['_active'] = False
+            await self._send_json(writer, {'ok': True, 'rules': self._public_rules()})
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
+
+    async def _api_rules_preset(self, writer, body):
+        """수업용 자동 제어 프리셋 일괄 적용"""
+        try:
+            p = json.loads(body) if body else {}
+            preset = p.get('preset', '')
+            if preset == 'smart_farm':
+                for r in self.rules:
+                    if r['id'] in ('rule_water_high', 'rule_soil_dry'):
+                        r['enabled'] = True
+            elif preset == 'clear_events':
+                self._rule_events = []
+            await self._send_json(writer, {
+                'ok': True,
+                'rules': self._public_rules(),
+                'events': self._rule_events[:10]
+            })
+        except Exception as e:
+            await self._send_error(writer, 400, str(e))
 
     async def _api_set_interval(self, writer, body):
         """샘플링 간격 설정"""
@@ -463,12 +875,23 @@ class WebServer:
         except Exception as e:
             await self._send_error(writer, 400, str(e))
 
+    def _sanitize_fs_path(self, file_path):
+        """경로 탐색(..) 차단 및 정규화된 상대 경로 반환"""
+        if not file_path:
+            return None
+        clean = str(file_path).replace('\\', '/').strip()
+        if '..' in clean.split('/'):
+            return None
+        while clean.startswith('/'):
+            clean = clean[1:]
+        return clean
+
     async def _api_fs_read(self, writer, file_path):
         """텍스트 파일 내용 읽기"""
-        if not file_path:
-            await self._send_error(writer, 400, '경로가 비어 있습니다')
+        local_path = self._sanitize_fs_path(file_path)
+        if not local_path:
+            await self._send_error(writer, 400, '유효하지 않은 파일 경로입니다')
             return
-        local_path = file_path[1:] if file_path.startswith('/') else file_path
         try:
             with open(local_path, 'r', encoding='utf-8') as f:
                 content = f.read()
@@ -482,10 +905,10 @@ class WebServer:
             data = json.loads(body)
             file_path = data.get('path', '')
             content = data.get('content', '')
-            if not file_path:
-                await self._send_error(writer, 400, '경로가 비어 있습니다')
+            local_path = self._sanitize_fs_path(file_path)
+            if not local_path:
+                await self._send_error(writer, 400, '유효하지 않은 파일 경로입니다')
                 return
-            local_path = file_path[1:] if file_path.startswith('/') else file_path
             with open(local_path, 'w', encoding='utf-8') as f:
                 f.write(content)
             print('웹 편집기 파일 저장 완료:', local_path)
@@ -494,12 +917,18 @@ class WebServer:
             await self._send_error(writer, 400, str(e))
 
     async def _api_fs_delete(self, writer, body):
-        """피코 파일/폴더 삭제"""
+        """피코 파일/폴더 삭제 (핵심 시스템 파일 보호)"""
         import os
         try:
             data = json.loads(body)
             file_path = data.get('path', '')
-            local_path = file_path[1:] if file_path.startswith('/') else file_path
+            local_path = self._sanitize_fs_path(file_path)
+            if not local_path:
+                await self._send_error(writer, 400, '유효하지 않은 경로입니다')
+                return
+            if local_path in self.PROTECTED_FILES:
+                await self._send_error(writer, 400, '핵심 시스템 파일({})은 보호되어 삭제할 수 없습니다'.format(local_path))
+                return
             try:
                 os.remove(local_path)
             except OSError:
@@ -509,17 +938,26 @@ class WebServer:
             await self._send_error(writer, 400, str(e))
 
     async def _api_status(self, writer):
-        """시스템 상태 반환"""
+        """시스템 상태 및 텔레메트리 반환 (v3.0)"""
         gc.collect()
         free_mem = gc.mem_free()
+        uptime_s = int(time.ticks_diff(time.ticks_ms(), self._boot_ticks) / 1000)
+        active_rules = sum(1 for r in self.rules if r.get('enabled'))
         await self._send_json(writer, {
+            'version': '3.0',
             'collecting': self.is_collecting,
             'interval': self.sampling_interval,
+            'sensor_count': len(self.sensor_mgr.SENSORS),
             'selected_sensors': len(self.sensor_mgr.selected),
+            'rules_count': len(self.rules),
+            'active_rules': active_rules,
+            'uptime_s': uptime_s,
             'data_count': self._data_count,
             'current_file': self.data_logger.current_file,
             'free_memory': free_mem,
-            'free_mem_str': '{:.1f} KB'.format(free_mem / 1024)
+            'free_mem_str': '{:.1f} KB'.format(free_mem / 1024),
+            'net_info': self.net_info,
+            'actuators': self.actuator_mgr.get_status() if self.actuator_mgr else None
         })
 
     # ── 데이터 수집 루프 ──
@@ -533,6 +971,21 @@ class WebServer:
                 self.latest_data = data
                 self.data_logger.log(data)
                 self._data_count += 1
+                # v3.0 IF-THEN 스마트 자동 제어 규칙 실시간 평가
+                self.evaluate_rules(data)
+                # ILI9341 LCD 자동 갱신 (SPI 전송 부담 방지를 위해 최소 1.5초 간격)
+                if (
+                    self.actuator_mgr
+                    and self.actuator_mgr.lcd_ready
+                    and self.actuator_mgr.lcd_auto_update
+                ):
+                    now_ms = time.ticks_ms()
+                    if time.ticks_diff(now_ms, self._last_lcd_ms) >= 1500:
+                        self._last_lcd_ms = now_ms
+                        try:
+                            self.actuator_mgr.show_lcd_sensors(self.sensor_mgr, data)
+                        except Exception:
+                            pass
                 await asyncio.sleep(self.sampling_interval)
         except asyncio.CancelledError:
             pass
@@ -612,15 +1065,16 @@ class WebServer:
         await writer.drain()
 
     async def _send_error(self, writer, status, message):
-        """에러 응답 전송"""
-        body = json.dumps({'error': message})
+        """에러 응답 전송 (한글 UTF-8 바이트 길이 정확 계산)"""
+        body_bytes = json.dumps({'error': message}).encode('utf-8')
         status_text = {400: 'Bad Request', 404: 'Not Found', 500: 'Error'}
         header = (
             'HTTP/1.0 {} {}\r\n'
-            'Content-Type: application/json\r\n'
+            'Content-Type: application/json; charset=utf-8\r\n'
             'Content-Length: {}\r\n'
+            'Access-Control-Allow-Origin: *\r\n'
             'Connection: close\r\n\r\n'
-        ).format(status, status_text.get(status, 'Error'), len(body))
+        ).format(status, status_text.get(status, 'Error'), len(body_bytes))
         writer.write(header.encode())
-        writer.write(body.encode())
+        writer.write(body_bytes)
         await writer.drain()

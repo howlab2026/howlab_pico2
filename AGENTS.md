@@ -7,7 +7,7 @@
 ## 1. 프로젝트 개요 & 미션
 
 - **프로젝트 명**: 하우랩교습소 라즈베리파이 피코 2W 과학실험 센서 플랫폼
-- **목적**: 피코 2W와 Seeed Studio Grove Shield를 결합하여 별도의 PC 소프트웨어 설치 없이 자체 Wi-Fi AP 및 웹 브라우저(`http://192.168.4.1/`)를 통해 14종 이상의 과학실험 센서를 실시간 시각화, CSV 로깅, 파일 편집 및 제어하는 시스템.
+- **목적**: 피코 2W와 Seeed Studio Grove Shield를 결합하여 별도의 PC 소프트웨어 설치 없이 자체 Wi-Fi AP 및 웹 브라우저(`http://192.168.4.1/`)를 통해 수분·수위 포함 24종 과학실험 센서의 실시간 시각화, IF-THEN 자동 제어, CSV 로깅, 파일 편집 및 액추에이터 제어를 수행하는 v3.0 MBL 시스템.
 - **핵심 철학**:
   - **자립형(Standalone)**: 공유기나 인터넷 연결 없이 피코 2W 단독으로 AP 및 웹서버 구동.
   - **안정성(Zero-Crash)**: 메모리(RAM ~400KB) 제한적인 MicroPython 환경에서 GC 최적화 및 비동기(asyncio) 처리.
@@ -38,31 +38,36 @@
 | **왼쪽** | `D20` | GP20 | GP21 | 디지털 GPIO (홀센서, 불꽃센서) |
 | **오른쪽**| `I2C0` | GP8 (SDA) | GP9 (SCL) | I2C 디지털 센서 (OLED, 온습도) |
 | **오른쪽**| `I2C1` | GP6 (SDA) | GP7 (SCL) | I2C 보조 센서 |
-| **오른쪽**| `A0` | GP26 (ADC0) | - | 아날로그 센서 (CdS 조도, 사운드) |
-| **오른쪽**| `A1` | GP27 (ADC1) | - | 아날로그 센서 (서미스터 온도, 수분) |
-| **오른쪽**| `A2` | GP28 (ADC2) | - | 아날로그 센서 (가스 MQ, 전압측정) |
+| **오른쪽**| `A0` | GP26 (ADC0) | - | 아날로그 센서 (Crowtail pH, CdS 조도) |
+| **오른쪽**| `A1` | GP27 (ADC1) | - | 아날로그 센서 (토양 수분, 수질 TDS, 서미스터) |
+| **오른쪽**| `A2` | GP28 (ADC2) | - | 아날로그 센서 (수위 감지, 심박 Pulse, 사운드) |
 
 ### 2.3 네트워크 및 통신 규격 (★필독)
-- **Wi-Fi AP SSID**: `howlab_pico2`
-- **Wi-Fi AP 비밀번호**: `12345678`
+- **네트워크 모드 (`secrets.py` `'mode'`)**: `'ap'`(단독 AP, 기본값) / `'sta'`(교실 공유기) / `'auto'`(공유기 우선, 실패 시 AP 전환)
+- **단독 Wi-Fi AP SSID**: `howlab_mbl_ap001` *(20대 교실 구분: `_ap001` ~ `_ap020`)*
+- **단독 Wi-Fi AP 비밀번호**: `asdfqwer11!!`
 - **피코 AP IP**: **`192.168.4.1`** (서브넷 마스크: `255.255.255.0`)
+- **교실 공유기(STA) SSID / PW**: `howlab_mbl` / `asdfqwer11!!` (게이트웨이: `192.168.0.1`)
 - **웹 서버 포트**: `80` (`host='0.0.0.0'` 바인딩)
 - **주의사항**:
-  - 피코 2W는 자체 AP 모드로 동작하며 클라이언트에게 `192.168.4.x` DHCP IP를 발급합니다.
-  - PC의 유선랜(192.168.45.x)과 피코의 무선망은 분리되어 있으므로, 웹 브라우저 접속 테스트 시 호스트 PC의 Wi-Fi가 **`howlab_pico2`**에 연결되어 있어야 `http://192.168.4.1/` 통신이 가능합니다.
+  - 단독 AP 모드에서는 피코 2W가 클라이언트에게 `192.168.4.x` DHCP IP를 발급하므로, 호스트 기기의 Wi-Fi가 **`howlab_mbl_ap001`**에 연결되어 있어야 `http://192.168.4.1/` 통신이 가능합니다.
+  - 공유기(STA) 모드에서는 교실 공유기 **`howlab_mbl`**에 연결된 상태에서 피코에 할당된 `192.168.0.x` IP로 접속합니다.
 
 ---
 
 ## 3. 소프트웨어 아키텍처 및 파일 구조
 
 ```text
-├── main.py              # 시스템 엔트리포인트 (AP 활성화, LED 점멸, 비동기 웹서버 기동)
-├── secrets.py           # AP 네트워크 설정 (SSID, PW, IP='192.168.4.1', Gateway='192.168.4.1')
-├── sensor_manager.py    # 14종 센서 클래스, Grove 핀 매핑, 시뮬레이션 폴백, 커스텀 센서 등록
+├── main.py              # 시스템 엔트리포인트 (AP/STA/AUTO 활성화, LED 점멸, 비동기 웹서버 기동)
+├── secrets.py           # 네트워크 설정 (AP SSID/PW, STA 공유기 설정)
+├── drivers.py           # 실물 하드웨어 저메모리 드라이버 (BH1750, BMP280, VL53L0X, ILI9341)
+├── actuator_manager.py  # 출력 장치 4종 제어 (부저, 10mm LED, Maker Drive 모터, TFT LCD)
+├── sensor_manager.py    # 24종 센서 클래스(수분·수위 포함), 2점 보정, Grove 핀 매핑, 시뮬레이션 폴백
 ├── data_logger.py       # CSV 파일 생성, 실시간 로깅, 소수점 자릿수 포맷팅(self.decimals)
-├── web_server.py        # MicroPython asyncio 기반 비동기 HTTP 서버 및 REST API 엔드포인트
+├── web_server.py        # MicroPython asyncio HTTP 서버, IF-THEN 자동화 규칙 엔진 및 IDE 보호
+├── index.html           # GitHub Pages 데모용 루트 동기화 본
 ├── www/
-│   └── index.html       # 반응형 웹 대시보드 (CSS/JS 내장 원파일 SPA)
+│   └── index.html       # v3.0 반응형 게임화 웹 대시보드 (CSS/JS 내장 원파일 SPA)
 ├── data/                # 측정된 실험 결과 CSV 파일 저장 디렉토리
 └── docs/                # 작업 히스토리 및 개발 문서 (AGENTS, Implementation, Scratchpad, DevelopmentPlan)
 ```
@@ -107,9 +112,11 @@ Start-Sleep -Seconds 1
 ```
 
 ### 4.2 파일 업로드 (`mpremote`)
-수정한 파일을 `COM8` 포트를 통해 피코 2W의 플래시 메모리로 복사합니다:
+수정한 파일을 시리얼 포트(`COM8`/`COM9`)를 통해 피코 2W의 플래시 메모리로 복사합니다:
 ```powershell
 mpremote connect COM8 cp secrets.py :secrets.py
+mpremote connect COM8 cp drivers.py :drivers.py
+mpremote connect COM8 cp actuator_manager.py :actuator_manager.py
 mpremote connect COM8 cp sensor_manager.py :sensor_manager.py
 mpremote connect COM8 cp data_logger.py :data_logger.py
 mpremote connect COM8 cp web_server.py :web_server.py
@@ -125,7 +132,7 @@ mpremote connect COM8 exec "import main"
 
 ### 4.4 구동 상태 확인
 ```powershell
-# HTTP API 상태 응답 검증 (PC가 howlab_pico2 Wi-Fi에 연결된 상태)
+# HTTP API 상태 응답 검증 (PC가 howlab_mbl_ap001 Wi-Fi에 연결된 상태)
 (Invoke-WebRequest -Uri "http://192.168.4.1/api/status" -TimeoutSec 3).Content
 ```
 
@@ -143,4 +150,4 @@ mpremote connect COM8 exec "import main"
      4. `docs/DevelopmentPlan_YYYYMMDD_HHMM.md`: 완료된 마일스톤 및 향후 계획
 3. **사용자 응답 커뮤니케이션 스타일**:
    - 간결하고 명확한 한국어 GitHub 마크다운 형식으로 응답합니다.
-   - 코드 파일 및 심볼 언급 시 반드시 clickable 링크(`file:///c:/Work/AntiGravity/하우랩교습소_피코2W_20260924/...`)를 사용합니다.
+   - 코드 파일 및 심볼 언급 시 반드시 clickable 링크(`file:///c:/Work/AntiGravity/비즈니스_모두의%20AI실험실_MBL장치개발_20261211/...`)를 사용합니다.
