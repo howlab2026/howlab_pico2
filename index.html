@@ -1436,7 +1436,8 @@ const mx=e.clientX-r.left;
 const p={l:54,r:20};
 const pw=this.w-p.l-p.r;
 if(mx>=p.l&&mx<=this.w-p.r&&pw>0){
-this.hoverIdx=Math.round(((mx-p.l)/pw)*(this.maxPts-1));
+const xDiv=this._lastXDiv||Math.max(1,this.maxPts-1);
+this.hoverIdx=Math.round(((mx-p.l)/pw)*xDiv);
 this.draw();
 }
 });
@@ -1465,15 +1466,30 @@ if(d.length>this.maxPts)this.datasets[k].data=d.slice(-this.maxPts);
 this.draw();
 }
 push(id,val){
-if(!this.datasets[id])return;
+const num=Number(val);
+if(isNaN(num))return;
+if(!this.datasets[id]){
+const s=(typeof sensorsConfigData!=='undefined'&&sensorsConfigData.sensors)?sensorsConfigData.sensors.find(x=>x.id===id):null;
+this.addDS(id,s?s.name:id,s?s.unit:'');
+}
 const d=this.datasets[id].data;
-d.push(val);
+d.push(num);
 if(d.length>this.maxPts)d.shift();
 }
 draw(){
+// 캔버스가 접혀 있었거나 크기 미확정 상태면 그리기 직전 자동 재측정
+if(!this.w||!this.h||this.w<40||this.h<40){
+const r=this.canvas.getBoundingClientRect();
+if(r.width>40&&r.height>40){
+const dpr=window.devicePixelRatio||1;
+this.canvas.width=r.width*dpr;this.canvas.height=r.height*dpr;
+this.ctx.setTransform(dpr,0,0,dpr,0,0);
+this.w=r.width;this.h=r.height;
+}
+}
 const ctx=this.ctx,w=this.w,h=this.h;
 ctx.clearRect(0,0,w,h);
-const p={t:28,r:20,b:30,l:54};
+const p={t:28,r:20,b:30,l:58};
 const pw=w-p.l-p.r,ph=h-p.t-p.b;
 if(pw<=0||ph<=0)return;
 
@@ -1483,15 +1499,16 @@ const y=p.t+ph*i/4;
 ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
 }
 
-let mn=Infinity,mx=-Infinity,hasData=false;
+let mn=Infinity,mx=-Infinity,hasData=false,maxLen=0;
 for(let id in this.datasets){
 const d=this.datasets[id].data;
-if(d.length>0)hasData=true;
+if(d.length>0){hasData=true;if(d.length>maxLen)maxLen=d.length;}
 for(let v of d){if(v<mn)mn=v;if(v>mx)mx=v}
 }
 if(this.normalized){mn=0;mx=100;}
-else if(!hasData||mn===mx){mn=0;mx=100}
-else{const pad=(mx-mn)*0.1||5;mn-=pad;mx+=pad}
+else if(!hasData){mn=0;mx=100;}
+else if(mn===mx){const pad=Math.max(Math.abs(mn)*0.15,5);mn-=pad;mx+=pad;}
+else{const pad=(mx-mn)*0.12||2;mn-=pad;mx+=pad;}
 
 ctx.fillStyle='#6f6157';ctx.font='700 10px sans-serif';ctx.textAlign='right';
 for(let i=0;i<=4;i++){
@@ -1500,23 +1517,35 @@ const val=mx-(mx-mn)*i/4;
 ctx.fillText(this.normalized?(val.toFixed(0)+'%'):val.toFixed(1),p.l-8,y+3);
 }
 
+const xDiv=Math.max(1,Math.min(this.maxPts-1,Math.max(maxLen-1,1)));
+this._lastXDiv=xDiv;
 for(let id in this.datasets){
 const ds=this.datasets[id];
-if(ds.data.length<2)continue;
+if(ds.data.length<1)continue;
 let dMin=mn,dMax=mx;
 if(this.normalized){
 dMin=Math.min(...ds.data);dMax=Math.max(...ds.data);
-if(dMax-dMin<0.0001){dMin-=1;dMax+=1;}
+if(dMax-dMin<0.0001){const pd=Math.max(Math.abs(dMin)*0.1,1);dMin-=pd;dMax+=pd;}
 }
+if(ds.data.length>=2){
 ctx.strokeStyle=ds.color;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';
 ctx.beginPath();
 for(let i=0;i<ds.data.length;i++){
-const x=p.l+pw*i/(this.maxPts-1);
+const x=p.l+pw*i/xDiv;
 const ratio=this.normalized?((ds.data[i]-dMin)/(dMax-dMin)):((ds.data[i]-mn)/(mx-mn));
-const y=p.t+ph-ratio*ph;
+const y=p.t+ph-Math.max(0,Math.min(1,ratio))*ph;
 i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
 }
 ctx.stroke();
+}
+// 데이터 포인트 마커 표시 (1개 샘플 및 일정값에서도 즉시 가시화)
+ctx.fillStyle=ds.color;
+for(let i=0;i<ds.data.length;i++){
+const x=ds.data.length===1?(p.l+pw*0.5):(p.l+pw*i/xDiv);
+const ratio=this.normalized?((ds.data[i]-dMin)/(dMax-dMin)):((ds.data[i]-mn)/(mx-mn));
+const y=p.t+ph-Math.max(0,Math.min(1,ratio))*ph;
+ctx.beginPath();ctx.arc(x,y,ds.data.length<=25?3.3:2.2,0,Math.PI*2);ctx.fill();
+}
 // v3.2 최소제곱 선형 회귀 추세선(y = ax + b) 오버레이
 if(this.showTrendline&&ds.data.length>=3){
 const m=ds.data.length;
@@ -1527,7 +1556,7 @@ if(Math.abs(den)>1e-9){
 const sl=(m*sxy-sx*sy)/den;
 const ic=(sy-sl*sx)/m;
 const y0v=ic, y1v=sl*(m-1)+ic;
-const x0=p.l, x1=p.l+pw*(m-1)/(this.maxPts-1);
+const x0=p.l, x1=p.l+pw*(m-1)/xDiv;
 const r0=this.normalized?((y0v-dMin)/(dMax-dMin)):((y0v-mn)/(mx-mn));
 const r1=this.normalized?((y1v-dMin)/(dMax-dMin)):((y1v-mn)/(mx-mn));
 const py0=Math.max(p.t,Math.min(p.t+ph,p.t+ph-r0*ph));
@@ -1542,7 +1571,7 @@ ctx.restore();
 
 // 호버 크로스헤어 & 툴팁
 if(this.hoverIdx>=0&&hasData){
-const hx=p.l+pw*this.hoverIdx/(this.maxPts-1);
+const hx=p.l+pw*this.hoverIdx/xDiv;
 ctx.save();
 ctx.strokeStyle='rgba(59,48,42,0.45)';ctx.setLineDash([4,3]);ctx.lineWidth=1.2;
 ctx.beginPath();ctx.moveTo(hx,p.t);ctx.lineTo(hx,p.t+ph);ctx.stroke();
@@ -2203,7 +2232,11 @@ const res=await api('/api/start','POST',{interval, decimals: decVal});
 if(!res||!res.ok){toast(res?res.msg:'수집 시작 실패','error');return}
 collecting=true;dataCount=0;startTime=Date.now();
 sessionLog={source:'실시간 측정 세션',interval:interval,times:[],series:{}};
+// 그래프 섹션이 접혀 있으면 자동으로 펼치고 캔버스 크기 갱신
+const chartSec=document.getElementById('sec-chart');
+if(chartSec&&chartSec.classList.contains('collapsed'))toggleSection('sec-chart',true);
 chart.clearAll();updateChartDatasets();
+setTimeout(()=>chart.resize(),50);
 updateUIState(true);
 const decMsg=decVal>=0?`(소수점 ${decVal}자리)`:'(자동)';
 toast(`실험 데이터 수집을 시작합니다. 간격: ${interval}s ${decMsg}`,'success');
@@ -2240,10 +2273,10 @@ btnStart.disabled=false;btnStop.disabled=true;
 function startPolling(intervalSec){
 stopPolling();
 const ms=Math.max(200,Math.round(intervalSec*1000));
-pollTimer=setInterval(async()=>{
+const doPoll=async()=>{
 const res=await api('/api/data/live');
 if(!res)return;
-if(res.data){
+if(res.data&&Object.keys(res.data).length>0){
 const decSelect=document.getElementById('decimalSelect');
 const decVal=decSelect?parseInt(decSelect.value):-1;
 for(let sid in res.data){
@@ -2300,7 +2333,9 @@ const m=String(Math.floor(sec/60)).padStart(2,'0');
 const s=String(sec%60).padStart(2,'0');
 document.getElementById('statElapsed').textContent=`${m}:${s}`;
 }
-},ms);
+};
+setTimeout(doPoll,250);
+pollTimer=setInterval(doPoll,ms);
 }
 
 function stopPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
